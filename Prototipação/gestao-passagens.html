@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Passagens — Painel da Empresa | Ocean Cruise</title>
+  <style>
+    /* ==========================================================================
+       Tokens & Variáveis Visuais — Ocean Cruise
+       ========================================================================== */
+    :root {
+      --navy-950: #06172B;
+      --navy-900: #0B2545;
+      --navy-800: #133A63;
+      --navy-700: #1C4E80;
+      --sky-700: #0369A1;
+      --sky-600: #0284C7;
+      --sky-500: #2196D3;
+      --sky-200: #C5E4F7;
+      --sky-100: #E6F3FC;
+      --sky-50: #F2F8FD;
+
+      --surface: #FFFFFF;
+      --page-bg: #F4F7FB;
+      --border: #D5E2EE;
+      --border-strong: #B4C9DE;
+
+      --text-primary: #0F253D;
+      --text-secondary: #48617A;
+      --text-muted: #6C8299;
+
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --success-text: #065F46;
+      --success-accent: #059669;
+
+      --warning-bg: #FFFBEB;
+      --warning-border: #FDE68A;
+      --warning-text: #92400E;
+
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+      --error-text: #B91C1C;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 2px 8px rgba(11, 37, 69, 0.05);
+      --shadow-md: 0 8px 24px rgba(11, 37, 69, 0.08);
+
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+      --transition: 0.2s ease;
+    }
+
+    /* ==========================================================================
+       Reset e Base
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--page-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--navy-900);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      z-index: 1000;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       Cabeçalho — Painel da Empresa
+       ========================================================================== */
+    .site-header {
+      background-color: var(--navy-950);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, var(--sky-500), var(--navy-700));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-tagline {
+      font-size: 0.72rem;
+      color: var(--sky-200);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      color: var(--sky-200);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.91rem;
+      padding: 22px 11px 19px;
+      border-bottom: 3px solid transparent;
+      transition: color var(--transition), border-color var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: #FFFFFF;
+    }
+
+    .nav-link.is-active {
+      color: #FFFFFF;
+      font-weight: 600;
+      border-bottom-color: var(--sky-500);
+    }
+
+    .company-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background-color: rgba(33, 150, 211, 0.2);
+      border: 1px solid rgba(197, 228, 247, 0.34);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       Container Principal e Cartões
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 30px 24px 56px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .page-header-card {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 26px 30px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .page-subtitle {
+      margin: 0 0 22px;
+      color: var(--sky-200);
+      max-width: 74ch;
+      font-size: 0.94rem;
+    }
+
+    /* KPIs de vendas */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background-color: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(197, 228, 247, 0.22);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sky-200);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.76rem;
+      color: var(--sky-200);
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 26px 28px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: var(--sky-100);
+      color: var(--navy-800);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .section-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Formulário de Publicação de Passagens
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px 18px;
+    }
+
+    .col-span-2 {
+      grid-column: span 2;
+    }
+
+    .col-span-4 {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .required-mark {
+      color: var(--sky-700);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      background-color: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input:hover,
+    select:hover {
+      border-color: var(--navy-700);
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--sky-600);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    .field.has-error input,
+    .field.has-error select {
+      border-color: var(--error-text);
+      background-color: #FFFBFB;
+    }
+
+    .field-error {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--error-text);
+      min-height: 1.1em;
+    }
+
+    /* Checkboxes de benefícios */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+      background-color: var(--sky-50);
+      border: 1px solid var(--sky-200);
+      border-radius: var(--radius-md);
+    }
+
+    .benefit-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--navy-900);
+      cursor: pointer;
+    }
+
+    .benefit-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--navy-900);
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .form-actions {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       Botões e Alertas
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform 0.12s ease, opacity var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--navy-900);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--navy-700);
+    }
+
+    .btn-secondary {
+      background-color: var(--sky-50);
+      color: var(--navy-900);
+      border-color: var(--sky-200);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--sky-100);
+      border-color: var(--sky-500);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--page-bg);
+      color: var(--navy-900);
+    }
+
+    .btn-danger-ghost {
+      background-color: transparent;
+      color: var(--error-text);
+      border-color: var(--error-border);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background-color: var(--error-bg);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+    }
+
+    .alert {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .alert-success {
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .alert-error {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    /* ==========================================================================
+       Catálogo de Passagens Disponibilizadas
+       ========================================================================== */
+    .catalog-filters {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-filters select {
+      width: auto;
+      min-width: 190px;
+      min-height: 38px;
+      padding: 6px 11px;
+      font-size: 0.86rem;
+    }
+
+    .lots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .lot-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .lot-card:hover {
+      border-color: var(--sky-500);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lot-card.is-paused {
+      background-color: #F8FAFC;
+      border-style: dashed;
+      opacity: 0.88;
+    }
+
+    .lot-card.is-soldout {
+      border-color: var(--success-border);
+      background-color: #FAFFFD;
+    }
+
+    .lot-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lot-cruise {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sky-700);
+      margin-bottom: 2px;
+    }
+
+    .lot-type {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .lot-meta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-badge.is-live {
+      background-color: var(--sky-100);
+      color: var(--navy-800);
+    }
+
+    .status-badge.is-paused {
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+
+    .status-badge.is-soldout {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .lot-price-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background-color: var(--sky-50);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--sky-200);
+    }
+
+    .lot-price {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .lot-deposit-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .benefits-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .benefit-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--page-bg);
+      border: 1px solid var(--border);
+      color: var(--navy-800);
+    }
+
+    .sales-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sales-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .sales-head strong {
+      color: var(--navy-900);
+      font-family: var(--font-mono);
+    }
+
+    .sales-track {
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .sales-fill {
+      height: 100%;
+      background-color: var(--sky-600);
+      transition: width 0.3s ease;
+    }
+
+    .sales-fill.is-full {
+      background-color: var(--success-accent);
+    }
+
+    .lot-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lot-actions-right {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-catalog {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Rodapé
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       Responsividade
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .benefits-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .lots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+
+      .header-nav {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .nav-link {
+        padding: 8px 6px;
+      }
+
+      .main-container {
+        padding: 20px 16px 40px;
+      }
+
+      .page-header-card,
+      .card {
+        padding: 20px 18px;
+      }
+
+      .kpi-grid,
+      .form-grid,
+      .benefits-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .col-span-2 {
+        grid-column: span 1;
+      }
+
+      .catalog-filters,
+      .catalog-filters select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- ======================================================================
+       Cabeçalho — Painel da Empresa Ocean Cruise
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#conteudo-principal" class="brand" aria-label="Ocean Cruise — Painel da Empresa">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18c1.5 0 2.5-1 4-1s2.5 1 4 1 2.5-1 4-1 2.5 1 4 1 2.5-1 4-1"/>
+            <path d="M4 14l2-7h12l2 7"/>
+            <path d="M9 7V4h6v3"/>
+            <path d="M12 11v3"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Ocean Cruise</span>
+          <span class="brand-tagline">Painel da Companhia</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação administrativa">
+        <ul class="nav-list">
+          <li>
+            <a href="#conteudo-principal" class="nav-link is-active" aria-current="page">Gestão de Passagens</a>
+          </li>
+          <li>
+            <a href="reserva.html" class="nav-link">Portal do Passageiro</a>
+          </li>
+        </ul>
+
+        <div class="company-badge" aria-label="Identificação da área da empresa">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l8-4v18"/>
+            <path d="M19 21V11l-6-4"/>
+            <path d="M9 9h.01"/>
+            <path d="M9 13h.01"/>
+            <path d="M9 17h.01"/>
+          </svg>
+          Área da Empresa
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       Conteúdo Principal
+       ====================================================================== -->
+  <main id="conteudo-principal" class="main-container">
+    <!-- Painel superior com indicadores de vendas -->
+    <section class="page-header-card" aria-labelledby="titulo-gestao">
+      <h1 id="titulo-gestao" class="page-title">Disponibilização e venda de passagens</h1>
+      <p class="page-subtitle">
+        Cadastre, publique e acompanhe os lotes de passagens associados a cada cruzeiro, especificando tipos de cabine, valores e benefícios inclusos para venda aos passageiros na plataforma Ocean Cruise.
+      </p>
+
+      <div class="kpi-grid" aria-label="Indicadores de disponibilidade e vendas">
+        <div class="kpi-card">
+          <span class="kpi-label">Cruzeiros ativos</span>
+          <span class="kpi-value" id="kpi-cruzeiros">3</span>
+          <span class="kpi-sub">Temporada 2027</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Passagens ofertadas</span>
+          <span class="kpi-value" id="kpi-ofertadas">0</span>
+          <span class="kpi-sub" id="kpi-lotes-ativos">0 lotes ativos</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Passagens vendidas</span>
+          <span class="kpi-value" id="kpi-vendidas">0</span>
+          <span class="kpi-sub" id="kpi-restantes">0 disponíveis</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Ocupação geral</span>
+          <span class="kpi-value" id="kpi-taxa">0%</span>
+          <span class="kpi-sub" id="kpi-receita">Receita: R$ 0,00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         1. Formulário: Disponibilizar novo lote de passagens
+         ==================================================================== -->
+    <section class="card" aria-labelledby="titulo-novo-lote">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-novo-lote" class="section-title">
+            <span class="section-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </span>
+            Disponibilizar passagens para compra
+          </h2>
+          <p class="section-desc">
+            Associe as passagens a um cruzeiro e defina o tipo de acomodação, preço, quantidade e benefícios oferecidos.
+          </p>
+        </div>
+      </div>
+
+      <div id="alerta-feedback" class="alert alert-success" role="status" aria-live="polite" hidden>
+        <span id="alerta-feedback-texto"></span>
+      </div>
+
+      <div id="alerta-erro-lote" class="alert alert-error" role="alert" aria-live="assertive" hidden>
+        <span id="alerta-erro-lote-texto"></span>
+      </div>
+
+      <form id="form-lote" novalidate>
+        <div class="form-grid">
+          <div class="field col-span-2">
+            <label for="lote-cruzeiro">
+              Cruzeiro associado <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select id="lote-cruzeiro" required>
+              <option value="">Selecione o cruzeiro...</option>
+              <option value="costa-brasileira">Costa Brasileira — 15/01/2027 (Santos - SP)</option>
+              <option value="litoral-nordeste">Litoral Nordeste — 05/02/2027 (Salvador - BA)</option>
+              <option value="rota-do-prata">Rota do Prata — 20/03/2027 (Rio de Janeiro - RJ)</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="lote-tipo">
+              Tipo de passagem / Cabine <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select id="lote-tipo" required>
+              <option value="">Selecione...</option>
+              <option value="Interna">Interna</option>
+              <option value="Externa com Janela">Externa com Janela</option>
+              <option value="Externa com Varanda">Externa com Varanda</option>
+              <option value="Suíte Premium">Suíte Premium</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="lote-status">
+              Situação inicial <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select id="lote-status" required>
+              <option value="disponivel">Disponível para compra</option>
+              <option value="pausada">Rascunho (pausada)</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="lote-valor">
+              Valor unitário (R$) <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input type="number" id="lote-valor" min="500" step="50" placeholder="Ex.: 3000" required>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="lote-quantidade">
+              Quantidade de passagens <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input type="number" id="lote-quantidade" min="1" max="500" step="1" placeholder="Ex.: 20" required>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field col-span-2">
+            <label for="lote-beneficio-extra">
+              Benefício adicional personalizado (opcional)
+            </label>
+            <input type="text" id="lote-beneficio-extra" placeholder="Ex.: Transfer incluso do aeroporto ao porto">
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field col-span-4" id="grupo-beneficios">
+            <label>
+              Benefícios inclusos na passagem <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <div class="benefits-grid">
+              <label class="benefit-check">
+                <input type="checkbox" name="beneficio" value="Pensão completa" checked>
+                Pensão completa
+              </label>
+              <label class="benefit-check">
+                <input type="checkbox" name="beneficio" value="Entretenimento a bordo" checked>
+                Entretenimento a bordo
+              </label>
+              <label class="benefit-check">
+                <input type="checkbox" name="beneficio" value="Pacote de bebidas">
+                Pacote de bebidas
+              </label>
+              <label class="benefit-check">
+                <input type="checkbox" name="beneficio" value="Wi-Fi incluso">
+                Wi-Fi incluso
+              </label>
+              <label class="benefit-check">
+                <input type="checkbox" name="beneficio" value="Embarque prioritário">
+                Embarque prioritário
+              </label>
+              <label class="benefit-check">
+                <input type="checkbox" name="beneficio" value="Acesso ao Spa VIP">
+                Acesso ao Spa VIP
+              </label>
+            </div>
+            <span class="field-error" id="erro-beneficios"></span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btn-limpar-form" class="btn btn-ghost">Limpar campos</button>
+          <button type="submit" id="btn-publicar-lote" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Publicar passagens na plataforma
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ====================================================================
+         2. Catálogo de Passagens Disponibilizadas para Venda
+         ==================================================================== -->
+    <section class="card" aria-labelledby="titulo-catalogo">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-catalogo" class="section-title">
+            <span class="section-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <line x1="2" y1="10" x2="22" y2="10"/>
+              </svg>
+            </span>
+            Passagens disponibilizadas na plataforma
+          </h2>
+          <p class="section-desc">
+            Gerencie os lotes publicados, acompanhe o progresso até a venda total e simule compras realizadas por passageiros.
+          </p>
+        </div>
+
+        <div class="catalog-filters" aria-label="Filtros do catálogo de passagens">
+          <select id="filtro-cruzeiro" aria-label="Filtrar por cruzeiro">
+            <option value="todos">Todos os cruzeiros</option>
+            <option value="costa-brasileira">Costa Brasileira</option>
+            <option value="litoral-nordeste">Litoral Nordeste</option>
+            <option value="rota-do-prata">Rota do Prata</option>
+          </select>
+
+          <select id="filtro-tipo" aria-label="Filtrar por tipo de passagem">
+            <option value="todos">Todos os tipos</option>
+            <option value="Interna">Interna</option>
+            <option value="Externa com Janela">Externa com Janela</option>
+            <option value="Externa com Varanda">Externa com Varanda</option>
+            <option value="Suíte Premium">Suíte Premium</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="grid-lotes" class="lots-grid"></div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>&copy; 2026 Ocean Cruise. Gestão Comercial de Cruzeiros e Passagens.</span>
+      <span>Área Administrativa da Empresa</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         Cruzeiros e Lotes Iniciais de Passagens
+         ====================================================================== */
+      const CRUZEIROS = {
+        "costa-brasileira": {
+          nome: "Costa Brasileira",
+          navio: "Ocean Horizon",
+          data: "15/01/2027",
+          porto: "Santos - SP"
+        },
+        "litoral-nordeste": {
+          nome: "Litoral Nordeste",
+          navio: "Ocean Aurora",
+          data: "05/02/2027",
+          porto: "Salvador - BA"
+        },
+        "rota-do-prata": {
+          nome: "Rota do Prata",
+          navio: "Ocean Sovereign",
+          data: "20/03/2027",
+          porto: "Rio de Janeiro - RJ"
+        }
+      };
+
+      let proximoId = 5;
+      let lotes = [
+        {
+          id: 1,
+          cruzeiroId: "costa-brasileira",
+          tipo: "Externa com Varanda",
+          valor: 3000,
+          quantidade: 12,
+          vendidas: 9,
+          status: "disponivel",
+          beneficios: ["Pensão completa", "Entretenimento a bordo", "Wi-Fi incluso"]
+        },
+        {
+          id: 2,
+          cruzeiroId: "costa-brasileira",
+          tipo: "Interna",
+          valor: 2600,
+          quantidade: 15,
+          vendidas: 15,
+          status: "disponivel",
+          beneficios: ["Pensão completa", "Entretenimento a bordo"]
+        },
+        {
+          id: 3,
+          cruzeiroId: "litoral-nordeste",
+          tipo: "Externa com Janela",
+          valor: 3500,
+          quantidade: 16,
+          vendidas: 7,
+          status: "disponivel",
+          beneficios: ["Pensão completa", "Entretenimento a bordo", "Pacote de bebidas"]
+        },
+        {
+          id: 4,
+          cruzeiroId: "rota-do-prata",
+          tipo: "Suíte Premium",
+          valor: 5400,
+          quantidade: 8,
+          vendidas: 3,
+          status: "disponivel",
+          beneficios: [
+            "Pensão completa",
+            "Pacote de bebidas",
+            "Wi-Fi incluso",
+            "Embarque prioritário",
+            "Acesso ao Spa VIP"
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         Referências do DOM
+         ====================================================================== */
+      const kpiCruzeiros = document.getElementById("kpi-cruzeiros");
+      const kpiOfertadas = document.getElementById("kpi-ofertadas");
+      const kpiLotesAtivos = document.getElementById("kpi-lotes-ativos");
+      const kpiVendidas = document.getElementById("kpi-vendidas");
+      const kpiRestantes = document.getElementById("kpi-restantes");
+      const kpiTaxa = document.getElementById("kpi-taxa");
+      const kpiReceita = document.getElementById("kpi-receita");
+
+      const formLote = document.getElementById("form-lote");
+      const selCruzeiro = document.getElementById("lote-cruzeiro");
+      const selTipo = document.getElementById("lote-tipo");
+      const selStatus = document.getElementById("lote-status");
+      const inputValor = document.getElementById("lote-valor");
+      const inputQuantidade = document.getElementById("lote-quantidade");
+      const inputBeneficioExtra = document.getElementById("lote-beneficio-extra");
+      const checksBeneficios = document.querySelectorAll('input[name="beneficio"]');
+      const erroBeneficios = document.getElementById("erro-beneficios");
+      const btnLimparForm = document.getElementById("btn-limpar-form");
+
+      const alertaFeedback = document.getElementById("alerta-feedback");
+      const alertaFeedbackTexto = document.getElementById("alerta-feedback-texto");
+      const alertaErroLote = document.getElementById("alerta-erro-lote");
+      const alertaErroLoteTexto = document.getElementById("alerta-erro-lote-texto");
+
+      const filtroCruzeiro = document.getElementById("filtro-cruzeiro");
+      const filtroTipo = document.getElementById("filtro-tipo");
+      const gridLotes = document.getElementById("grid-lotes");
+
+      /* ======================================================================
+         Utilitários
+         ====================================================================== */
+      function formatarMoeda(valor) {
+        return valor.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+      }
+
+      function escaparHTML(valor) {
+        return String(valor)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function definirErro(inputEl, msg) {
+        const container = inputEl.closest(".field");
+        const erroEl = container ? container.querySelector(".field-error") : null;
+        if (!container || !erroEl) return;
+        if (msg) {
+          container.classList.add("has-error");
+          inputEl.setAttribute("aria-invalid", "true");
+          erroEl.textContent = msg;
+        } else {
+          container.classList.remove("has-error");
+          inputEl.removeAttribute("aria-invalid");
+          erroEl.textContent = "";
+        }
+      }
+
+      function limparErrosForm() {
+        [selCruzeiro, selTipo, inputValor, inputQuantidade].forEach(function (el) {
+          definirErro(el, "");
+        });
+        erroBeneficios.textContent = "";
+        alertaErroLote.hidden = true;
+      }
+
+      function mostrarFeedback(mensagem) {
+        alertaFeedbackTexto.textContent = mensagem;
+        alertaFeedback.hidden = false;
+      }
+
+      /* ======================================================================
+         Atualização dos Indicadores (KPIs) e Catálogo
+         ====================================================================== */
+      function atualizarKPIs() {
+        const cruzeirosComLotes = new Set(lotes.map(function (l) { return l.cruzeiroId; }));
+        let totalOfertadas = 0;
+        let totalVendidas = 0;
+        let receitaTotal = 0;
+        let ativos = 0;
+
+        lotes.forEach(function (l) {
+          totalOfertadas += l.quantidade;
+          totalVendidas += l.vendidas;
+          receitaTotal += l.vendidas * l.valor;
+          if (l.status === "disponivel" && l.vendidas < l.quantidade) ativos += 1;
+        });
+
+        const restantes = totalOfertadas - totalVendidas;
+        const taxa = totalOfertadas > 0 ? Math.round((totalVendidas / totalOfertadas) * 100) : 0;
+
+        kpiCruzeiros.textContent = String(cruzeirosComLotes.size);
+        kpiOfertadas.textContent = String(totalOfertadas);
+        kpiLotesAtivos.textContent =
+          ativos === 1 ? "1 lote ativo para venda" : ativos + " lotes ativos para venda";
+        kpiVendidas.textContent = String(totalVendidas);
+        kpiRestantes.textContent =
+          restantes === 1 ? "1 passagem restante" : restantes + " passagens restantes";
+        kpiTaxa.textContent = taxa + "%";
+        kpiReceita.textContent = "Receita: " + formatarMoeda(receitaTotal);
+      }
+
+      function renderizarLotes() {
+        const fc = filtroCruzeiro.value;
+        const ft = filtroTipo.value;
+
+        const filtrados = lotes.filter(function (lote) {
+          const okCruzeiro = fc === "todos" || lote.cruzeiroId === fc;
+          const okTipo = ft === "todos" || lote.tipo === ft;
+          return okCruzeiro && okTipo;
+        });
+
+        gridLotes.innerHTML = "";
+
+        if (filtrados.length === 0) {
+          gridLotes.innerHTML =
+            '<div class="empty-catalog">' +
+              '<p style="margin: 0; font-weight: 600; color: var(--navy-900);">Nenhum lote encontrado para os filtros selecionados.</p>' +
+              '<p style="margin: 4px 0 0; font-size: 0.86rem;">Cadastre novas passagens acima ou altere os filtros.</p>' +
+            '</div>';
+          return;
+        }
+
+        filtrados.forEach(function (lote) {
+          const cruzeiro = CRUZEIROS[lote.cruzeiroId];
+          const esgotada = lote.vendidas >= lote.quantidade;
+          const pausada = lote.status === "pausada" && !esgotada;
+          const percVendido = Math.round((lote.vendidas / lote.quantidade) * 100);
+          const restantes = lote.quantidade - lote.vendidas;
+
+          let badgeClass = "is-live";
+          let badgeTexto = "Disponível na plataforma";
+          let cardExtraClass = "";
+
+          if (esgotada) {
+            badgeClass = "is-soldout";
+            badgeTexto = "100% vendida";
+            cardExtraClass = " is-soldout";
+          } else if (pausada) {
+            badgeClass = "is-paused";
+            badgeTexto = "Pausada (rascunho)";
+            cardExtraClass = " is-paused";
+          }
+
+          const tagsBeneficios = lote.beneficios
+            .map(function (b) {
+              return '<span class="benefit-tag">' + escaparHTML(b) + "</span>";
+            })
+            .join("");
+
+          const article = document.createElement("article");
+          article.className = "lot-card" + cardExtraClass;
+
+          article.innerHTML =
+            '<div>' +
+              '<div class="lot-top">' +
+                '<div>' +
+                  '<div class="lot-cruise">' + escaparHTML(cruzeiro.nome) + ' · ' + escaparHTML(cruzeiro.data) + '</div>' +
+                  '<h3 class="lot-type">' + escaparHTML(lote.tipo) + '</h3>' +
+                  '<div class="lot-meta">' + escaparHTML(cruzeiro.navio) + ' · Embarque em ' + escaparHTML(cruzeiro.porto) + '</div>' +
+                '</div>' +
+                '<span class="status-badge ' + badgeClass + '">' + badgeTexto + '</span>' +
+              '</div>' +
+
+              '<div class="lot-price-bar" style="margin-top: 14px;">' +
+                '<span class="lot-price">' + formatarMoeda(lote.valor) + '</span>' +
+                '<span class="lot-deposit-hint">Sinal (20%): ' + formatarMoeda(lote.valor * 0.2) + '</span>' +
+              '</div>' +
+
+              '<div class="benefits-tags" style="margin-top: 12px;" aria-label="Benefícios inclusos">' +
+                tagsBeneficios +
+              '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="sales-block">' +
+                '<div class="sales-head">' +
+                  '<span>Vendas: <strong>' + lote.vendidas + ' / ' + lote.quantidade + '</strong> (' + percVendido + '%)</span>' +
+                  '<span>' + (esgotada ? 'Todas vendidas' : restantes + ' disponíveis') + '</span>' +
+                '</div>' +
+                '<div class="sales-track" aria-hidden="true">' +
+                  '<div class="sales-fill' + (esgotada ? ' is-full' : '') + '" style="width: ' + percVendido + '%;"></div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="lot-actions" style="margin-top: 14px;">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-acao="vender" ' +
+                  (esgotada || pausada ? "disabled" : "") + '>' +
+                  (esgotada ? "Lote esgotado" : "Simular venda (+1)") +
+                '</button>' +
+                '<div class="lot-actions-right">' +
+                  (!esgotada
+                    ? '<button type="button" class="btn btn-secondary btn-sm" data-acao="alternar">' +
+                        (pausada ? "Publicar" : "Pausar") +
+                      '</button>'
+                    : '') +
+                  '<button type="button" class="btn btn-danger-ghost btn-sm" data-acao="remover">Remover</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          article.querySelector('[data-acao="vender"]').addEventListener("click", function () {
+            if (lote.status !== "disponivel" || lote.vendidas >= lote.quantidade) return;
+            lote.vendidas += 1;
+            atualizarKPIs();
+            renderizarLotes();
+            if (lote.vendidas === lote.quantidade) {
+              mostrarFeedback(
+                "Todas as " +
+                  lote.quantidade +
+                  " passagens do lote " +
+                  lote.tipo +
+                  " (" +
+                  cruzeiro.nome +
+                  ") foram vendidas!"
+              );
+            }
+          });
+
+          const btnAlternar = article.querySelector('[data-acao="alternar"]');
+          if (btnAlternar) {
+            btnAlternar.addEventListener("click", function () {
+              lote.status = lote.status === "disponivel" ? "pausada" : "disponivel";
+              atualizarKPIs();
+              renderizarLotes();
+              mostrarFeedback(
+                lote.status === "disponivel"
+                  ? "Lote " + lote.tipo + " (" + cruzeiro.nome + ") publicado para venda na plataforma."
+                  : "Lote " + lote.tipo + " (" + cruzeiro.nome + ") pausado temporariamente."
+              );
+            });
+          }
+
+          article.querySelector('[data-acao="remover"]').addEventListener("click", function () {
+            lotes = lotes.filter(function (item) { return item.id !== lote.id; });
+            atualizarKPIs();
+            renderizarLotes();
+            mostrarFeedback("Lote " + lote.tipo + " (" + cruzeiro.nome + ") removido do catálogo.");
+          });
+
+          gridLotes.appendChild(article);
+        });
+      }
+
+      /* ======================================================================
+         Cadastro e Publicação de Novo Lote de Passagens
+         ====================================================================== */
+      [selCruzeiro, selTipo, inputValor, inputQuantidade].forEach(function (el) {
+        const evt = el.tagName === "SELECT" ? "change" : "input";
+        el.addEventListener(evt, function () {
+          definirErro(el, "");
+        });
+      });
+
+      checksBeneficios.forEach(function (cb) {
+        cb.addEventListener("change", function () {
+          erroBeneficios.textContent = "";
+        });
+      });
+
+      inputBeneficioExtra.addEventListener("input", function () {
+        erroBeneficios.textContent = "";
+      });
+
+      formLote.addEventListener("submit", function (event) {
+        event.preventDefault();
+        limparErrosForm();
+        alertaFeedback.hidden = true;
+
+        const erros = [];
+        function addErro(campo, msg) {
+          definirErro(campo, msg);
+          erros.push(campo);
+        }
+
+        if (!selCruzeiro.value) {
+          addErro(selCruzeiro, "Selecione o cruzeiro associado.");
+        }
+
+        if (!selTipo.value) {
+          addErro(selTipo, "Selecione o tipo de passagem.");
+        }
+
+        const valor = Number(inputValor.value);
+        if (!inputValor.value || isNaN(valor) || valor < 500) {
+          addErro(inputValor, "Informe um valor válido (mínimo R$ 500,00).");
+        }
+
+        const quantidade = parseInt(inputQuantidade.value, 10);
+        if (!inputQuantidade.value || isNaN(quantidade) || quantidade < 1) {
+          addErro(inputQuantidade, "Informe pelo menos 1 passagem.");
+        }
+
+        const beneficiosSelecionados = [];
+        checksBeneficios.forEach(function (cb) {
+          if (cb.checked) beneficiosSelecionados.push(cb.value);
+        });
+        const extra = inputBeneficioExtra.value.trim();
+        if (extra) beneficiosSelecionados.push(extra);
+
+        if (beneficiosSelecionados.length === 0) {
+          erroBeneficios.textContent = "Selecione ou informe ao menos um benefício incluso na passagem.";
+          erros.push(checksBeneficios[0]);
+        }
+
+        if (erros.length > 0) {
+          alertaErroLoteTexto.textContent =
+            "Preencha todos os campos obrigatórios para disponibilizar as passagens na plataforma.";
+          alertaErroLote.hidden = false;
+          erros[0].focus();
+          return;
+        }
+
+        const novoLote = {
+          id: proximoId++,
+          cruzeiroId: selCruzeiro.value,
+          tipo: selTipo.value,
+          valor: valor,
+          quantidade: quantidade,
+          vendidas: 0,
+          status: selStatus.value,
+          beneficios: beneficiosSelecionados
+        };
+
+        lotes.unshift(novoLote);
+
+        // Reseta filtros para garantir que o novo lote apareça imediatamente
+        filtroCruzeiro.value = "todos";
+        filtroTipo.value = "todos";
+
+        atualizarKPIs();
+        renderizarLotes();
+
+        const cruzeiro = CRUZEIROS[novoLote.cruzeiroId];
+        mostrarFeedback(
+          novoLote.quantidade +
+            " passagens (" +
+            novoLote.tipo +
+            " — " +
+            formatarMoeda(novoLote.valor) +
+            ") associadas ao cruzeiro " +
+            cruzeiro.nome +
+            " foram " +
+            (novoLote.status === "disponivel" ? "disponibilizadas para compra na plataforma!" : "salvas como rascunho.")
+        );
+
+        formLote.reset();
+        checksBeneficios[0].checked = true;
+        checksBeneficios[1].checked = true;
+      });
+
+      btnLimparForm.addEventListener("click", function () {
+        formLote.reset();
+        limparErrosForm();
+        alertaFeedback.hidden = true;
+        checksBeneficios[0].checked = true;
+        checksBeneficios[1].checked = true;
+      });
+
+      filtroCruzeiro.addEventListener("change", renderizarLotes);
+      filtroTipo.addEventListener("change", renderizarLotes);
+
+      // Inicialização
+      atualizarKPIs();
+      renderizarLotes();
+    })();
+  </script>
+</body>
+</html>

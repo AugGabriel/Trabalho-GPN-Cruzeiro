@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_CheckinEmbarqueCruzeiroReduzido" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_CheckinReduzido">
+    <bpmn:participant id="Participant_Passageiro" name="Passageiro" processRef="Process_Passageiro" />
+    <bpmn:participant id="Participant_Sistema" name="Sistema de Check-in" processRef="Process_Sistema" />
+    <bpmn:participant id="Participant_EquipeNavio" name="Equipe de Embarque e Navio" processRef="Process_EquipeNavio" />
+    <bpmn:messageFlow id="MF_1" name="Código da reserva" sourceRef="Task_1" targetRef="Start_Sistema" />
+    <bpmn:messageFlow id="MF_2" name="Dados da reserva" sourceRef="Task_2" targetRef="Catch_Reserva" />
+    <bpmn:messageFlow id="MF_3" name="Dados preenchidos" sourceRef="Task_3" targetRef="Catch_Dados" />
+    <bpmn:messageFlow id="MF_4" name="Pendências identificadas" sourceRef="Task_4a" targetRef="Catch_Validacao" />
+    <bpmn:messageFlow id="MF_5" name="Dados corrigidos" sourceRef="Task_5" targetRef="Catch_Dados" />
+    <bpmn:messageFlow id="MF_6" name="Cartão e etiquetas" sourceRef="Task_6" targetRef="Catch_Validacao" />
+    <bpmn:messageFlow id="MF_7" name="Malas etiquetadas" sourceRef="Task_7" targetRef="Start_Equipe" />
+    <bpmn:messageFlow id="MF_8" name="Cartão e documento" sourceRef="Task_9" targetRef="Catch_Docs" />
+    <bpmn:messageFlow id="MF_9_Nao" name="Embarque negado" sourceRef="Task_10a" targetRef="Catch_Autorizacao" />
+    <bpmn:messageFlow id="MF_9_Sim" name="Embarque autorizado" sourceRef="Task_10b" targetRef="Catch_Autorizacao" />
+    <bpmn:messageFlow id="MF_10" name="Cruise Card e exercício" sourceRef="Task_11_Equipe" targetRef="Task_11" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Passageiro" isExecutable="false">
+    <bpmn:startEvent id="Start_Passageiro" name="Início">
+      <bpmn:outgoing>SF_P1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_1" name="1. Acessar o site e informar o código da reserva">
+      <bpmn:incoming>SF_P1</bpmn:incoming>
+      <bpmn:outgoing>SF_P2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_Reserva" name="Reserva recebida">
+      <bpmn:incoming>SF_P2</bpmn:incoming>
+      <bpmn:outgoing>SF_P3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Reserva" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_3" name="3. Preencher dados pessoais, contato de emergência e documento">
+      <bpmn:incoming>SF_P3</bpmn:incoming>
+      <bpmn:outgoing>SF_P4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_Validacao" name="Retorno da validação">
+      <bpmn:incoming>SF_P4</bpmn:incoming>
+      <bpmn:incoming>SF_P7_Loop</bpmn:incoming>
+      <bpmn:outgoing>SF_P5</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Validacao" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gw_P_Dados" name="Dados válidos?">
+      <bpmn:incoming>SF_P5</bpmn:incoming>
+      <bpmn:outgoing>SF_P6_Nao</bpmn:outgoing>
+      <bpmn:outgoing>SF_P8_Sim</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_7" name="7. Imprimir documentos e etiquetar malas">
+      <bpmn:incoming>SF_P8_Sim</bpmn:incoming>
+      <bpmn:outgoing>SF_P9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_9" name="9. Apresentar cartão de embarque e documento">
+      <bpmn:incoming>SF_P9</bpmn:incoming>
+      <bpmn:outgoing>SF_P10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_Autorizacao" name="Retorno da inspeção">
+      <bpmn:incoming>SF_P10</bpmn:incoming>
+      <bpmn:outgoing>SF_P11</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Autorizacao" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gw_P_Embarque" name="Autorizado a embarcar?">
+      <bpmn:incoming>SF_P11</bpmn:incoming>
+      <bpmn:outgoing>SF_P12_Nao</bpmn:outgoing>
+      <bpmn:outgoing>SF_P13_Sim</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Passageiro_Negado" name="Embarque não autorizado">
+      <bpmn:incoming>SF_P12_Nao</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_11" name="11. Receber Cruise Card a bordo e participar do exercício de segurança">
+      <bpmn:incoming>SF_P13_Sim</bpmn:incoming>
+      <bpmn:outgoing>SF_P14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Passageiro" name="Processo encerrado">
+      <bpmn:incoming>SF_P14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_5" name="5. Corrigir possíveis pendências">
+      <bpmn:incoming>SF_P6_Nao</bpmn:incoming>
+      <bpmn:outgoing>SF_P7_Loop</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="SF_P1" sourceRef="Start_Passageiro" targetRef="Task_1" />
+    <bpmn:sequenceFlow id="SF_P2" sourceRef="Task_1" targetRef="Catch_Reserva" />
+    <bpmn:sequenceFlow id="SF_P3" sourceRef="Catch_Reserva" targetRef="Task_3" />
+    <bpmn:sequenceFlow id="SF_P4" sourceRef="Task_3" targetRef="Catch_Validacao" />
+    <bpmn:sequenceFlow id="SF_P7_Loop" sourceRef="Task_5" targetRef="Catch_Validacao" />
+    <bpmn:sequenceFlow id="SF_P5" sourceRef="Catch_Validacao" targetRef="Gw_P_Dados" />
+    <bpmn:sequenceFlow id="SF_P6_Nao" name="Não" sourceRef="Gw_P_Dados" targetRef="Task_5" />
+    <bpmn:sequenceFlow id="SF_P8_Sim" name="Sim" sourceRef="Gw_P_Dados" targetRef="Task_7" />
+    <bpmn:sequenceFlow id="SF_P9" sourceRef="Task_7" targetRef="Task_9" />
+    <bpmn:sequenceFlow id="SF_P10" sourceRef="Task_9" targetRef="Catch_Autorizacao" />
+    <bpmn:sequenceFlow id="SF_P11" sourceRef="Catch_Autorizacao" targetRef="Gw_P_Embarque" />
+    <bpmn:sequenceFlow id="SF_P12_Nao" name="Não" sourceRef="Gw_P_Embarque" targetRef="End_Passageiro_Negado" />
+    <bpmn:sequenceFlow id="SF_P13_Sim" name="Sim" sourceRef="Gw_P_Embarque" targetRef="Task_11" />
+    <bpmn:sequenceFlow id="SF_P14" sourceRef="Task_11" targetRef="End_Passageiro" />
+  </bpmn:process>
+  <bpmn:process id="Process_Sistema" isExecutable="false">
+    <bpmn:startEvent id="Start_Sistema" name="Código recebido">
+      <bpmn:outgoing>SF_S1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Start_Sistema" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_2" name="2. Localizar e apresentar a reserva">
+      <bpmn:incoming>SF_S1</bpmn:incoming>
+      <bpmn:outgoing>SF_S2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Catch_Dados" name="Dados recebidos">
+      <bpmn:incoming>SF_S2</bpmn:incoming>
+      <bpmn:incoming>SF_S6_Loop</bpmn:incoming>
+      <bpmn:outgoing>SF_S3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Dados" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_4a" name="Solicitar correção de pendências">
+      <bpmn:incoming>SF_S5_Nao</bpmn:incoming>
+      <bpmn:outgoing>SF_S6_Loop</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_4" name="Dados válidos?">
+      <bpmn:incoming>SF_S4</bpmn:incoming>
+      <bpmn:outgoing>SF_S5_Nao</bpmn:outgoing>
+      <bpmn:outgoing>SF_S7_Sim</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_4" name="4. Validar as informações">
+      <bpmn:incoming>SF_S3</bpmn:incoming>
+      <bpmn:outgoing>SF_S4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_6" name="6. Disponibilizar cartão de embarque e etiquetas de bagagem">
+      <bpmn:incoming>SF_S7_Sim</bpmn:incoming>
+      <bpmn:outgoing>SF_S8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Sistema" name="Check-in concluído">
+      <bpmn:incoming>SF_S8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF_S1" sourceRef="Start_Sistema" targetRef="Task_2" />
+    <bpmn:sequenceFlow id="SF_S2" sourceRef="Task_2" targetRef="Catch_Dados" />
+    <bpmn:sequenceFlow id="SF_S6_Loop" sourceRef="Task_4a" targetRef="Catch_Dados" />
+    <bpmn:sequenceFlow id="SF_S3" sourceRef="Catch_Dados" targetRef="Task_4" />
+    <bpmn:sequenceFlow id="SF_S5_Nao" name="Não" sourceRef="Gw_4" targetRef="Task_4a" />
+    <bpmn:sequenceFlow id="SF_S4" sourceRef="Task_4" targetRef="Gw_4" />
+    <bpmn:sequenceFlow id="SF_S7_Sim" name="Sim" sourceRef="Gw_4" targetRef="Task_6" />
+    <bpmn:sequenceFlow id="SF_S8" sourceRef="Task_6" targetRef="End_Sistema" />
+  </bpmn:process>
+  <bpmn:process id="Process_EquipeNavio" isExecutable="false">
+    <bpmn:startEvent id="Start_Equipe" name="Malas entregues">
+      <bpmn:outgoing>SF_E1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Start_Equipe" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_8" name="8. Receber malas e realizar procedimentos de segurança">
+      <bpmn:incoming>SF_E1</bpmn:incoming>
+      <bpmn:outgoing>SF_E2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_Docs" name="Documentos apresentados">
+      <bpmn:incoming>SF_E2</bpmn:incoming>
+      <bpmn:outgoing>SF_E3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Docs" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gw_10" name="10. Autorizado a embarcar?">
+      <bpmn:incoming>SF_E3</bpmn:incoming>
+      <bpmn:outgoing>SF_E4_Nao</bpmn:outgoing>
+      <bpmn:outgoing>SF_E6_Sim</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_10a" name="Bloquear embarque">
+      <bpmn:incoming>SF_E4_Nao</bpmn:incoming>
+      <bpmn:outgoing>SF_E5_EndNao</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Equipe_Negado" name="Embarque negado">
+      <bpmn:incoming>SF_E5_EndNao</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_10b" name="10. Autorizar embarque">
+      <bpmn:incoming>SF_E6_Sim</bpmn:incoming>
+      <bpmn:outgoing>SF_E7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_11_Equipe" name="11. Entregar Cruise Card e realizar exercício de segurança">
+      <bpmn:incoming>SF_E7</bpmn:incoming>
+      <bpmn:outgoing>SF_E8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Equipe" name="Embarque concluído">
+      <bpmn:incoming>SF_E8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF_E1" sourceRef="Start_Equipe" targetRef="Task_8" />
+    <bpmn:sequenceFlow id="SF_E2" sourceRef="Task_8" targetRef="Catch_Docs" />
+    <bpmn:sequenceFlow id="SF_E3" sourceRef="Catch_Docs" targetRef="Gw_10" />
+    <bpmn:sequenceFlow id="SF_E4_Nao" name="Não" sourceRef="Gw_10" targetRef="Task_10a" />
+    <bpmn:sequenceFlow id="SF_E6_Sim" name="Sim" sourceRef="Gw_10" targetRef="Task_10b" />
+    <bpmn:sequenceFlow id="SF_E5_EndNao" sourceRef="Task_10a" targetRef="End_Equipe_Negado" />
+    <bpmn:sequenceFlow id="SF_E7" sourceRef="Task_10b" targetRef="Task_11_Equipe" />
+    <bpmn:sequenceFlow id="SF_E8" sourceRef="Task_11_Equipe" targetRef="End_Equipe" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_CheckinReduzido">
+      <bpmndi:BPMNShape id="Participant_Passageiro_di" bpmnElement="Participant_Passageiro" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2420" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Passageiro_di" bpmnElement="Start_Passageiro">
+        <dc:Bounds x="240" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="242" y="184" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_1_di" bpmnElement="Task_1">
+        <dc:Bounds x="325" y="120" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Reserva_di" bpmnElement="Catch_Reserva">
+        <dc:Bounds x="575" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="553" y="114" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_3_di" bpmnElement="Task_3">
+        <dc:Bounds x="665" y="120" width="195" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Validacao_di" bpmnElement="Catch_Validacao">
+        <dc:Bounds x="935" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="908" y="108" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_P_Dados_di" bpmnElement="Gw_P_Dados" isMarkerVisible="true">
+        <dc:Bounds x="1030" y="135" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1015" y="108" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_7_di" bpmnElement="Task_7">
+        <dc:Bounds x="1270" y="120" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_9_di" bpmnElement="Task_9">
+        <dc:Bounds x="1665" y="120" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Autorizacao_di" bpmnElement="Catch_Autorizacao">
+        <dc:Bounds x="1910" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1883" y="108" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_P_Embarque_di" bpmnElement="Gw_P_Embarque" isMarkerVisible="true">
+        <dc:Bounds x="2005" y="135" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1985" y="100" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Passageiro_Negado_di" bpmnElement="End_Passageiro_Negado">
+        <dc:Bounds x="2012" y="235" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1985" y="275" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_di" bpmnElement="Task_11">
+        <dc:Bounds x="2155" y="120" width="220" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Passageiro_di" bpmnElement="End_Passageiro">
+        <dc:Bounds x="2440" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2418" y="184" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_5_di" bpmnElement="Task_5">
+        <dc:Bounds x="1040" y="222" width="160" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_P1_di" bpmnElement="SF_P1">
+        <di:waypoint x="276" y="160" />
+        <di:waypoint x="325" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P2_di" bpmnElement="SF_P2">
+        <di:waypoint x="500" y="160" />
+        <di:waypoint x="575" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P3_di" bpmnElement="SF_P3">
+        <di:waypoint x="611" y="160" />
+        <di:waypoint x="665" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P4_di" bpmnElement="SF_P4">
+        <di:waypoint x="860" y="160" />
+        <di:waypoint x="935" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P5_di" bpmnElement="SF_P5">
+        <di:waypoint x="971" y="160" />
+        <di:waypoint x="1030" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P6_Nao_di" bpmnElement="SF_P6_Nao">
+        <di:waypoint x="1055" y="185" />
+        <di:waypoint x="1055" y="204" />
+        <di:waypoint x="1120" y="204" />
+        <di:waypoint x="1120" y="222" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1127" y="205" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P7_Loop_di" bpmnElement="SF_P7_Loop">
+        <di:waypoint x="1040" y="256" />
+        <di:waypoint x="953" y="256" />
+        <di:waypoint x="953" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P8_Sim_di" bpmnElement="SF_P8_Sim">
+        <di:waypoint x="1080" y="160" />
+        <di:waypoint x="1270" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1155" y="142" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P9_di" bpmnElement="SF_P9">
+        <di:waypoint x="1445" y="160" />
+        <di:waypoint x="1665" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P10_di" bpmnElement="SF_P10">
+        <di:waypoint x="1840" y="160" />
+        <di:waypoint x="1910" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P11_di" bpmnElement="SF_P11">
+        <di:waypoint x="1946" y="160" />
+        <di:waypoint x="2005" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P12_Nao_di" bpmnElement="SF_P12_Nao">
+        <di:waypoint x="2030" y="185" />
+        <di:waypoint x="2030" y="235" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2038" y="202" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P13_Sim_di" bpmnElement="SF_P13_Sim">
+        <di:waypoint x="2055" y="160" />
+        <di:waypoint x="2155" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2095" y="142" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P14_di" bpmnElement="SF_P14">
+        <di:waypoint x="2375" y="160" />
+        <di:waypoint x="2440" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Sistema_di" bpmnElement="Participant_Sistema" isHorizontal="true">
+        <dc:Bounds x="160" y="345" width="2420" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Sistema_di" bpmnElement="Start_Sistema">
+        <dc:Bounds x="395" y="407" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="373" y="449" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_2_di" bpmnElement="Task_2">
+        <dc:Bounds x="505" y="385" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Dados_di" bpmnElement="Catch_Dados">
+        <dc:Bounds x="745" y="407" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="760" y="436" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_4a_di" bpmnElement="Task_4a">
+        <dc:Bounds x="1005" y="500" width="170" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_4_di" bpmnElement="Gw_4" isMarkerVisible="true">
+        <dc:Bounds x="1155" y="400" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1140" y="373" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_4_di" bpmnElement="Task_4">
+        <dc:Bounds x="935" y="385" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_6_di" bpmnElement="Task_6">
+        <dc:Bounds x="1412" y="385" width="195" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Sistema_di" bpmnElement="End_Sistema">
+        <dc:Bounds x="1662" y="407" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1640" y="449" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_S1_di" bpmnElement="SF_S1">
+        <di:waypoint x="431" y="425" />
+        <di:waypoint x="505" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S2_di" bpmnElement="SF_S2">
+        <di:waypoint x="680" y="425" />
+        <di:waypoint x="745" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S3_di" bpmnElement="SF_S3">
+        <di:waypoint x="781" y="425" />
+        <di:waypoint x="935" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S5_Nao_di" bpmnElement="SF_S5_Nao">
+        <di:waypoint x="1180" y="450" />
+        <di:waypoint x="1180" y="475" />
+        <di:waypoint x="1090" y="475" />
+        <di:waypoint x="1090" y="500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1188" y="455" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S6_Loop_di" bpmnElement="SF_S6_Loop">
+        <di:waypoint x="1005" y="534" />
+        <di:waypoint x="763" y="534" />
+        <di:waypoint x="763" y="443" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S7_Sim_di" bpmnElement="SF_S7_Sim">
+        <di:waypoint x="1205" y="425" />
+        <di:waypoint x="1412" y="425" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1297" y="407" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S8_di" bpmnElement="SF_S8">
+        <di:waypoint x="1607" y="425" />
+        <di:waypoint x="1662" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S4_di" bpmnElement="SF_S4">
+        <di:waypoint x="1100" y="425" />
+        <di:waypoint x="1155" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_EquipeNavio_di" bpmnElement="Participant_EquipeNavio" isHorizontal="true">
+        <dc:Bounds x="160" y="630" width="2420" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Equipe_di" bpmnElement="Start_Equipe">
+        <dc:Bounds x="1340" y="692" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1318" y="734" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_8_di" bpmnElement="Task_8">
+        <dc:Bounds x="1440" y="670" width="195" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Docs_di" bpmnElement="Catch_Docs">
+        <dc:Bounds x="1735" y="692" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1708" y="734" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_10_di" bpmnElement="Gw_10" isMarkerVisible="true">
+        <dc:Bounds x="1840" y="685" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1765" y="650" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10a_di" bpmnElement="Task_10a">
+        <dc:Bounds x="1785" y="785" width="160" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Equipe_Negado_di" bpmnElement="End_Equipe_Negado">
+        <dc:Bounds x="2005" y="801" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1983" y="841" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10b_di" bpmnElement="Task_10b">
+        <dc:Bounds x="1970" y="670" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_11_Equipe_di" bpmnElement="Task_11_Equipe">
+        <dc:Bounds x="2180" y="670" width="205" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Equipe_di" bpmnElement="End_Equipe">
+        <dc:Bounds x="2440" y="692" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2418" y="734" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_E1_di" bpmnElement="SF_E1">
+        <di:waypoint x="1376" y="710" />
+        <di:waypoint x="1440" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_E2_di" bpmnElement="SF_E2">
+        <di:waypoint x="1635" y="710" />
+        <di:waypoint x="1735" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_E3_di" bpmnElement="SF_E3">
+        <di:waypoint x="1771" y="710" />
+        <di:waypoint x="1840" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_E4_Nao_di" bpmnElement="SF_E4_Nao">
+        <di:waypoint x="1865" y="735" />
+        <di:waypoint x="1865" y="785" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1872" y="752" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_E5_EndNao_di" bpmnElement="SF_E5_EndNao">
+        <di:waypoint x="1945" y="819" />
+        <di:waypoint x="2005" y="819" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_E6_Sim_di" bpmnElement="SF_E6_Sim">
+        <di:waypoint x="1890" y="710" />
+        <di:waypoint x="1970" y="710" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1922" y="692" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_E7_di" bpmnElement="SF_E7">
+        <di:waypoint x="2130" y="710" />
+        <di:waypoint x="2180" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_E8_di" bpmnElement="SF_E8">
+        <di:waypoint x="2385" y="710" />
+        <di:waypoint x="2440" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <di:waypoint x="413" y="200" />
+        <di:waypoint x="413" y="407" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="305" y="263" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_2_di" bpmnElement="MF_2">
+        <di:waypoint x="593" y="385" />
+        <di:waypoint x="593" y="178" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="496" y="263" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_3_di" bpmnElement="MF_3">
+        <di:waypoint x="755" y="200" />
+        <di:waypoint x="755" y="409" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="680" y="270" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_4_di" bpmnElement="MF_4">
+        <di:waypoint x="1005" y="520" />
+        <di:waypoint x="900" y="520" />
+        <di:waypoint x="900" y="173" />
+        <di:waypoint x="941" y="173" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="819" y="246" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_5_di" bpmnElement="MF_5">
+        <di:waypoint x="1070" y="290" />
+        <di:waypoint x="1070" y="370" />
+        <di:waypoint x="810" y="370" />
+        <di:waypoint x="778" y="415" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="936" y="345" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_6_di" bpmnElement="MF_6">
+        <di:waypoint x="1462" y="385" />
+        <di:waypoint x="1462" y="302" />
+        <di:waypoint x="964" y="302" />
+        <di:waypoint x="964" y="174" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1235" y="277" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_7_di" bpmnElement="MF_7">
+        <di:waypoint x="1358" y="200" />
+        <di:waypoint x="1358" y="692" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1375" y="253" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_8_di" bpmnElement="MF_8">
+        <di:waypoint x="1753" y="200" />
+        <di:waypoint x="1753" y="692" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1762" y="436" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_9_Nao_di" bpmnElement="MF_9_Nao">
+        <di:waypoint x="1865" y="785" />
+        <di:waypoint x="1865" y="612" />
+        <di:waypoint x="1918" y="612" />
+        <di:waypoint x="1918" y="175" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1854" y="506" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_9_Sim_di" bpmnElement="MF_9_Sim">
+        <di:waypoint x="2015" y="670" />
+        <di:waypoint x="2015" y="610" />
+        <di:waypoint x="1936" y="610" />
+        <di:waypoint x="1936" y="176" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1950" y="513" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_10_di" bpmnElement="MF_10">
+        <di:waypoint x="2275" y="670" />
+        <di:waypoint x="2275" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2296" y="436" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

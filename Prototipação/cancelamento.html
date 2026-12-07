@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cancelamento de Reserva — Ocean Cruise</title>
+  <style>
+    /* ==========================================================================
+       Tokens & Variáveis Visuais — Ocean Cruise (consistentes com checkin.html)
+       ========================================================================== */
+    :root {
+      --navy-950: #06172B;
+      --navy-900: #0B2545;
+      --navy-800: #133A63;
+      --navy-700: #1C4E80;
+      --sky-700: #0369A1;
+      --sky-600: #0284C7;
+      --sky-500: #2196D3;
+      --sky-200: #C5E4F7;
+      --sky-100: #E6F3FC;
+      --sky-50: #F2F8FD;
+
+      --surface: #FFFFFF;
+      --page-bg: #F4F7FB;
+      --border: #D5E2EE;
+      --border-strong: #B4C9DE;
+
+      --text-primary: #0F253D;
+      --text-secondary: #48617A;
+      --text-muted: #6C8299;
+
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --success-text: #065F46;
+
+      --warning-bg: #FFFBEB;
+      --warning-border: #FDE68A;
+      --warning-text: #92400E;
+
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+      --error-text: #B91C1C;
+      --danger: #B91C1C;
+      --danger-hover: #991B1B;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 2px 8px rgba(11, 37, 69, 0.05);
+      --shadow-md: 0 8px 24px rgba(11, 37, 69, 0.08);
+      --shadow-lg: 0 20px 48px rgba(6, 23, 43, 0.24);
+
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+      --transition: 0.2s ease;
+    }
+
+    /* ==========================================================================
+       Reset e Base
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--page-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--navy-900);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      z-index: 1000;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       Cabeçalho Institucional
+       ========================================================================== */
+    .site-header {
+      background-color: var(--navy-900);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, var(--sky-500), var(--navy-700));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-tagline {
+      font-size: 0.72rem;
+      color: var(--sky-200);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      color: var(--sky-200);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.94rem;
+      padding: 22px 12px 19px;
+      border-bottom: 3px solid transparent;
+      transition: color var(--transition), border-color var(--transition);
+    }
+
+    .nav-link:hover {
+      color: #FFFFFF;
+    }
+
+    .nav-link.is-active {
+      color: #FFFFFF;
+      font-weight: 600;
+      border-bottom-color: var(--sky-500);
+    }
+
+    .passenger-area {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(197, 228, 247, 0.24);
+      font-size: 0.84rem;
+      color: #FFFFFF;
+    }
+
+    .passenger-area-label {
+      color: var(--sky-200);
+      font-weight: 500;
+    }
+
+    .passenger-area-name {
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       Barra de Progresso do Fluxo
+       ========================================================================== */
+    .progress-bar-wrap {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-steps {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .progress-step {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .progress-step.is-active {
+      color: var(--navy-900);
+      font-weight: 600;
+    }
+
+    .progress-step.is-active .step-number {
+      background-color: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #FFFFFF;
+    }
+
+    .progress-step.is-done {
+      color: var(--sky-700);
+      font-weight: 600;
+    }
+
+    .progress-step.is-done .step-number {
+      background-color: var(--sky-100);
+      border-color: var(--sky-600);
+      color: var(--sky-700);
+    }
+
+    /* ==========================================================================
+       Container Principal e Cartões
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 28px 30px;
+    }
+
+    .section-reveal {
+      animation: fadeSlideIn 0.3s ease both;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-title {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      letter-spacing: -0.01em;
+    }
+
+    .page-subtitle {
+      margin: 0 0 24px;
+      color: var(--text-secondary);
+      max-width: 70ch;
+      font-size: 0.96rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: var(--sky-100);
+      color: var(--navy-800);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .section-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Busca de Reserva e Campos
+       ========================================================================== */
+    .lookup-form {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lookup-input-group {
+      flex: 1 1 280px;
+    }
+
+    .lookup-actions {
+      padding-top: 26px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .required-mark {
+      color: var(--sky-700);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      background-color: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+    }
+
+    input::placeholder {
+      color: #8BA0B5;
+    }
+
+    input:hover {
+      border-color: var(--navy-700);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--sky-600);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .field.has-error input {
+      border-color: var(--error-text);
+      background-color: #FFFBFB;
+    }
+
+    .field.has-error input:focus {
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+    }
+
+    .field-error {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--error-text);
+      min-height: 1.1em;
+    }
+
+    /* ==========================================================================
+       Botões
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform 0.12s ease, opacity var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid rgba(2, 132, 199, 0.35);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--navy-900);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--navy-700);
+    }
+
+    .btn-secondary {
+      background-color: var(--sky-50);
+      color: var(--navy-900);
+      border-color: var(--sky-200);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--sky-100);
+      border-color: var(--sky-500);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger-hover);
+    }
+
+    .btn-ghost-light {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      background-color: transparent;
+      color: var(--sky-200);
+      border: 1px solid rgba(197, 228, 247, 0.35);
+    }
+
+    .btn-ghost-light:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+
+    .btn-lg {
+      min-height: 46px;
+      padding: 11px 24px;
+      font-size: 0.96rem;
+    }
+
+    /* ==========================================================================
+       Resumo da Reserva Localizada
+       ========================================================================== */
+    .reservation-card {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .reservation-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(197, 228, 247, 0.2);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .status-pill.is-confirmed {
+      background-color: rgba(33, 150, 211, 0.22);
+      border: 1px solid rgba(197, 228, 247, 0.35);
+      color: #E6F3FC;
+    }
+
+    .status-pill.is-requested {
+      background-color: rgba(253, 230, 138, 0.18);
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #FEF3C7;
+    }
+
+    .reservation-code-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reservation-code {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      background-color: rgba(255, 255, 255, 0.12);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.05em;
+    }
+
+    .reservation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+
+    .reservation-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .reservation-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sky-200);
+    }
+
+    .reservation-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .reservation-value.is-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reservation-action-bar {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(197, 228, 247, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .reservation-action-hint {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--sky-200);
+      max-width: 56ch;
+    }
+
+    .btn-request-cancel {
+      background-color: #FFFFFF;
+      color: var(--navy-900);
+      border-color: #FFFFFF;
+    }
+
+    .btn-request-cancel:hover {
+      background-color: var(--sky-100);
+      border-color: var(--sky-100);
+    }
+
+    /* ==========================================================================
+       Alertas
+       ========================================================================== */
+    .alert {
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .alert-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .alert-info {
+      background-color: var(--sky-50);
+      border: 1px solid var(--sky-200);
+      color: var(--navy-900);
+    }
+
+    .alert-warning {
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .alert-error {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .alert-success {
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .alert-title {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .alert-body {
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       Simulador de Multa de Cancelamento
+       ========================================================================== */
+    .simulator-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .date-control-box {
+      background-color: var(--sky-50);
+      border: 1px solid var(--sky-200);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .date-control-meta {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .date-control-meta strong {
+      color: var(--navy-900);
+      font-family: var(--font-mono);
+    }
+
+    /* Tabela da política de cancelamento */
+    .policy-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .policy-header {
+      background-color: var(--page-bg);
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .policy-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .policy-table th,
+    .policy-table td {
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .policy-table th:last-child,
+    .policy-table td:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .policy-table thead th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background-color: #FFFFFF;
+    }
+
+    .policy-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .policy-table tbody tr {
+      transition: background-color var(--transition);
+    }
+
+    .policy-table tbody tr.is-current-rule {
+      background-color: var(--sky-100);
+      color: var(--navy-900);
+      font-weight: 700;
+    }
+
+    .rule-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background-color: var(--navy-900);
+      color: #FFFFFF;
+      vertical-align: middle;
+    }
+
+    /* Cartão de Resultados da Simulação */
+    .simulation-results {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .sim-results-header {
+      background-color: var(--navy-900);
+      color: #FFFFFF;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sim-results-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .sim-days-pill {
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(197, 228, 247, 0.32);
+      color: #FFFFFF;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .sim-metrics {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .sim-row:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .sim-row-label {
+      color: var(--text-secondary);
+    }
+
+    .sim-row-value {
+      font-weight: 700;
+      color: var(--navy-900);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sim-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 0 20px 20px;
+    }
+
+    .highlight-tile {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .highlight-tile.is-penalty {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+    }
+
+    .highlight-tile.is-penalty.is-zero {
+      background-color: var(--page-bg);
+      border-color: var(--border);
+    }
+
+    .highlight-tile.is-refund {
+      background-color: var(--sky-100);
+      border-color: var(--sky-500);
+    }
+
+    .highlight-label {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+    }
+
+    .highlight-tile.is-penalty:not(.is-zero) .highlight-label {
+      color: var(--error-text);
+    }
+
+    .highlight-tile.is-refund .highlight-label {
+      color: var(--navy-800);
+    }
+
+    .highlight-amount {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.42rem;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-900);
+    }
+
+    .highlight-tile.is-penalty:not(.is-zero) .highlight-amount {
+      color: var(--error-text);
+    }
+
+    .highlight-sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Confirmação do Cancelamento
+       ========================================================================== */
+    .confirm-card {
+      border-color: var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .confirm-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 16px 18px;
+      background-color: var(--page-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .confirm-summary dt {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .confirm-summary dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .confirm-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       Acompanhamento do Reembolso
+       ========================================================================== */
+    .refund-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .refund-tile {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background-color: var(--sky-50);
+    }
+
+    .refund-tile-label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .refund-tile-value {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .processing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .processing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #D97706;
+    }
+
+    .timeline {
+      margin: 24px 0 0;
+      padding: 20px;
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .timeline-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .timeline-marker {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .timeline-step.is-done .timeline-marker {
+      background-color: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .timeline-step.is-current .timeline-marker {
+      background-color: var(--warning-bg);
+      border: 1.5px solid var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .timeline-step.is-pending .timeline-marker {
+      background-color: var(--page-bg);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .timeline-title {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 2px;
+    }
+
+    .timeline-desc {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Modal de Confirmação
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(6, 23, 43, 0.62);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 500;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      background-color: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeSlideIn 0.2s ease both;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      background-color: var(--navy-900);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-body p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+    }
+
+    .modal-recap {
+      background-color: var(--sky-50);
+      border: 1px solid var(--sky-200);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .modal-recap-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-recap-row strong {
+      font-family: var(--font-mono);
+      color: var(--navy-900);
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      background-color: var(--page-bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       Rodapé
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       Responsividade
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .simulator-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .refund-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timeline {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+
+      .header-nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .nav-link {
+        padding: 10px 8px;
+      }
+
+      .progress-steps {
+        padding: 12px 16px;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .main-container {
+        padding: 20px 16px 40px;
+      }
+
+      .card {
+        padding: 20px 18px;
+      }
+
+      .page-title {
+        font-size: 1.42rem;
+      }
+
+      .lookup-actions {
+        padding-top: 0;
+        width: 100%;
+      }
+
+      .lookup-actions .btn {
+        width: 100%;
+      }
+
+      .reservation-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sim-highlights,
+      .confirm-summary,
+      .refund-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .confirm-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .confirm-actions .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .section-reveal,
+      .modal-dialog {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- ======================================================================
+       Cabeçalho Institucional
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#conteudo-principal" class="brand" aria-label="Ocean Cruise — Cancelamento de Reserva">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18c1.5 0 2.5-1 4-1s2.5 1 4 1 2.5-1 4-1 2.5 1 4 1 2.5-1 4-1"/>
+            <path d="M4 14l2-7h12l2 7"/>
+            <path d="M9 7V4h6v3"/>
+            <path d="M12 11v3"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Ocean Cruise</span>
+          <span class="brand-tagline">Portal de Cruzeiros</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <ul class="nav-list">
+          <li>
+            <a href="checkin.html" class="nav-link">Check-in</a>
+          </li>
+          <li>
+            <a href="#secao-reserva" class="nav-link is-active" aria-current="page">Minhas reservas</a>
+          </li>
+        </ul>
+
+        <div class="passenger-area" aria-label="Identificação da área do passageiro">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span class="passenger-area-label">Área do Passageiro</span>
+          <span id="header-passenger-name" class="passenger-area-name" hidden></span>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Indicador de etapas do processo -->
+  <div class="progress-bar-wrap" aria-label="Progresso do cancelamento">
+    <ol class="progress-steps">
+      <li id="step-1" class="progress-step is-active">
+        <span class="step-number">1</span>
+        <span>Identificação da reserva</span>
+      </li>
+      <li id="step-2" class="progress-step">
+        <span class="step-number">2</span>
+        <span>Simulação e confirmação</span>
+      </li>
+      <li id="step-3" class="progress-step">
+        <span class="step-number">3</span>
+        <span>Acompanhamento do reembolso</span>
+      </li>
+    </ol>
+  </div>
+
+  <!-- ======================================================================
+       Conteúdo Principal
+       ====================================================================== -->
+  <main id="conteudo-principal" class="main-container">
+    <!-- 1. Identificação da reserva -->
+    <section id="secao-reserva" class="card" aria-labelledby="titulo-cancelamento">
+      <h1 id="titulo-cancelamento" class="page-title">Cancelamento de reserva</h1>
+      <p class="page-subtitle">
+        Consulte sua reserva para simular eventuais multas de cancelamento de acordo com a antecedência em relação à data de embarque. Caso confirme a solicitação, o pedido será registrado e encaminhado para análise e processamento do reembolso pela Ocean Cruise.
+      </p>
+
+      <form id="form-busca-reserva" class="lookup-form" novalidate>
+        <div class="field lookup-input-group" id="grupo-codigo-reserva">
+          <label for="codigo-reserva">
+            Código da reserva <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="codigo-reserva"
+            name="codigoReserva"
+            placeholder="Ex.: OC-2027-305"
+            autocomplete="off"
+            maxlength="20"
+            aria-describedby="hint-codigo-reserva erro-codigo-reserva"
+            required
+          >
+          <span id="hint-codigo-reserva" class="field-hint">
+            Informe o código localizador da reserva que deseja consultar ou cancelar.
+          </span>
+          <span id="erro-codigo-reserva" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="lookup-actions">
+          <button type="submit" id="btn-buscar-reserva" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Buscar reserva
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Dados da reserva localizada -->
+    <section id="resumo-reserva" class="reservation-card section-reveal" aria-labelledby="titulo-reserva-encontrada" hidden>
+      <div class="reservation-top">
+        <span id="badge-situacao" class="status-pill is-confirmed">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span id="texto-situacao-badge">Reserva confirmada</span>
+        </span>
+
+        <div class="reservation-code-wrap">
+          <span class="reservation-code" id="resumo-codigo">Reserva OC-2027-305</span>
+          <button type="button" id="btn-nova-busca" class="btn btn-ghost-light">
+            Nova busca
+          </button>
+        </div>
+      </div>
+
+      <h2 id="titulo-reserva-encontrada" class="skip-link">Dados da reserva localizada</h2>
+
+      <div class="reservation-grid">
+        <div class="reservation-item">
+          <span class="reservation-label">Passageiro</span>
+          <span class="reservation-value" id="resumo-passageiro">João da Silva</span>
+        </div>
+        <div class="reservation-item">
+          <span class="reservation-label">Cruzeiro</span>
+          <span class="reservation-value" id="resumo-cruzeiro">Costa Brasileira</span>
+        </div>
+        <div class="reservation-item">
+          <span class="reservation-label">Data de embarque</span>
+          <span class="reservation-value is-mono" id="resumo-data">15/01/2027</span>
+        </div>
+        <div class="reservation-item">
+          <span class="reservation-label">Porto de embarque</span>
+          <span class="reservation-value" id="resumo-porto">Santos - SP</span>
+        </div>
+        <div class="reservation-item">
+          <span class="reservation-label">Cabine</span>
+          <span class="reservation-value is-mono" id="resumo-cabine">305</span>
+        </div>
+        <div class="reservation-item">
+          <span class="reservation-label">Valor total pago</span>
+          <span class="reservation-value is-mono" id="resumo-valor">R$ 3.000,00</span>
+        </div>
+        <div class="reservation-item">
+          <span class="reservation-label">Situação</span>
+          <span class="reservation-value" id="resumo-situacao">Reserva confirmada</span>
+        </div>
+      </div>
+
+      <!-- Passo 3 do BPMN: Passageiro solicita o cancelamento -->
+      <div id="barra-solicitar-cancelamento" class="reservation-action-bar">
+        <p class="reservation-action-hint">
+          Deseja cancelar esta reserva? Clique ao lado para consultar a política de cancelamento e simular o valor de multa e reembolso antes de decidir.
+        </p>
+        <button type="button" id="btn-solicitar-cancelamento" class="btn btn-request-cancel">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+          Solicitar cancelamento
+        </button>
+      </div>
+    </section>
+
+    <!-- Alerta quando o passageiro clica em Desistir -->
+    <div id="alerta-desistencia" class="alert alert-info section-reveal" role="status" aria-live="polite" hidden>
+      <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <div>
+        <p class="alert-title">Cancelamento não realizado</p>
+        <p class="alert-body">
+          Você optou por desistir da solicitação. Sua reserva permanece com a situação <strong>Reserva confirmada</strong>.
+        </p>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         4. Simulador de Multa de Cancelamento
+         ==================================================================== -->
+    <section id="secao-simulador" class="card section-reveal" aria-labelledby="titulo-simulador" hidden>
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-simulador" class="section-title">
+            <span class="section-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="2"/>
+                <line x1="8" y1="6" x2="16" y2="6"/>
+                <line x1="8" y1="11" x2="10" y2="11"/>
+                <line x1="14" y1="11" x2="16" y2="11"/>
+                <line x1="8" y1="15" x2="10" y2="15"/>
+                <line x1="14" y1="15" x2="16" y2="15"/>
+                <line x1="8" y1="19" x2="16" y2="19"/>
+              </svg>
+            </span>
+            Simulador de multa de cancelamento
+          </h2>
+          <p class="section-desc">
+            Altere a data de cancelamento abaixo para verificar a faixa da política aplicada, o valor da multa e o reembolso previsto.
+          </p>
+        </div>
+      </div>
+
+      <div class="simulator-layout">
+        <!-- Coluna esquerda: data editável + tabela da política -->
+        <div>
+          <div class="date-control-box">
+            <div class="field" id="grupo-data-cancelamento">
+              <label for="data-cancelamento">
+                Data de cancelamento (simulação) <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="date"
+                id="data-cancelamento"
+                name="dataCancelamento"
+                value="2027-01-10"
+                aria-describedby="hint-data-cancelamento"
+              >
+              <span id="hint-data-cancelamento" class="field-hint">
+                Modifique a data para simular diferentes prazos de antecedência em relação ao embarque.
+              </span>
+            </div>
+
+            <div class="date-control-meta">
+              <span>Embarque previsto: <strong>15/01/2027</strong></span>
+              <span>Base de cálculo: <strong>R$ 3.000,00</strong></span>
+            </div>
+          </div>
+
+          <div class="policy-box" aria-label="Política de cancelamento Ocean Cruise">
+            <div class="policy-header">Política de cancelamento vigente</div>
+            <table class="policy-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tempo restante até o embarque</th>
+                  <th scope="col">Multa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-faixa="mais-de-7">
+                  <td>Mais de 7 dias</td>
+                  <td>0%</td>
+                </tr>
+                <tr data-faixa="7-a-5">
+                  <td>De 7 a 5 dias</td>
+                  <td>10%</td>
+                </tr>
+                <tr data-faixa="4-a-3">
+                  <td>De 4 a 3 dias</td>
+                  <td>20%</td>
+                </tr>
+                <tr data-faixa="2-dias">
+                  <td>2 dias</td>
+                  <td>30%</td>
+                </tr>
+                <tr data-faixa="1-ou-menos">
+                  <td>1 dia ou menos</td>
+                  <td>50%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Coluna direita: resultado da simulação em tempo real -->
+        <div>
+          <!-- Alerta de bloqueio quando a data é posterior ao embarque ou inválida -->
+          <div id="alerta-data-invalida" class="alert alert-error" role="alert" aria-live="assertive" hidden>
+            <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <div>
+              <p class="alert-title" id="alerta-data-titulo">Cancelamento indisponível para a data informada</p>
+              <p class="alert-body" id="alerta-data-mensagem"></p>
+            </div>
+          </div>
+
+          <!-- Painel com os valores calculados -->
+          <div id="painel-resultado-simulacao" class="simulation-results" aria-live="polite">
+            <div class="sim-results-header">
+              <h3 class="sim-results-title">Demonstrativo financeiro</h3>
+              <span id="sim-badge-dias" class="sim-days-pill">5 dias até o embarque</span>
+            </div>
+
+            <div class="sim-metrics">
+              <div class="sim-row">
+                <span class="sim-row-label">Valor pago</span>
+                <span class="sim-row-value" id="sim-valor-pago">R$ 3.000,00</span>
+              </div>
+              <div class="sim-row">
+                <span class="sim-row-label">Tempo até o embarque</span>
+                <span class="sim-row-value" id="sim-tempo-restante">5 dias</span>
+              </div>
+              <div class="sim-row">
+                <span class="sim-row-label">Multa aplicada</span>
+                <span class="sim-row-value" id="sim-percentual-multa">10%</span>
+              </div>
+            </div>
+
+            <div class="sim-highlights">
+              <div id="tile-multa" class="highlight-tile is-penalty">
+                <span class="highlight-label">Valor da multa (retido)</span>
+                <span class="highlight-amount" id="sim-valor-multa">R$ 300,00</span>
+                <span class="highlight-sub" id="sim-sub-multa">10% sobre R$ 3.000,00</span>
+              </div>
+
+              <div class="highlight-tile is-refund">
+                <span class="highlight-label">Reembolso previsto</span>
+                <span class="highlight-amount" id="sim-valor-reembolso">R$ 2.700,00</span>
+                <span class="highlight-sub">Valor líquido sujeito a processamento</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. Confirmação do Cancelamento
+         ==================================================================== -->
+    <section id="secao-confirmacao" class="card confirm-card section-reveal" aria-labelledby="titulo-confirmacao" hidden>
+      <div class="section-header" style="margin-bottom: 4px;">
+        <div>
+          <h2 id="titulo-confirmacao" class="section-title">
+            <span class="section-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </span>
+            Confirmação do cancelamento
+          </h2>
+          <p class="section-desc">Revise os valores finais simulados antes de confirmar o pedido.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-warning" role="note">
+        <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div>
+          <p class="alert-title">Atenção: ação definitiva</p>
+          <p class="alert-body">
+            O cancelamento da reserva é uma ação definitiva e não poderá ser revertido após a confirmação. A cabine 305 será liberada e a solicitação de reembolso seguirá para análise e processamento financeiro da companhia.
+          </p>
+        </div>
+      </div>
+
+      <dl class="confirm-summary" aria-label="Resumo financeiro para confirmação">
+        <div>
+          <dt>Data considerada</dt>
+          <dd id="conf-data">10/01/2027</dd>
+        </div>
+        <div>
+          <dt>Multa aplicada</dt>
+          <dd id="conf-multa">10% — R$ 300,00</dd>
+        </div>
+        <div>
+          <dt>Reembolso previsto</dt>
+          <dd id="conf-reembolso">R$ 2.700,00</dd>
+        </div>
+      </dl>
+
+      <div class="confirm-actions">
+        <button type="button" id="btn-desistir" class="btn btn-secondary btn-lg">
+          Desistir
+        </button>
+        <button type="button" id="btn-confirmar-cancelamento" class="btn btn-danger btn-lg">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Confirmar cancelamento
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. Acompanhamento do Reembolso (após confirmação)
+         ==================================================================== -->
+    <section id="secao-reembolso" class="card section-reveal" aria-labelledby="titulo-reembolso" hidden>
+      <!-- Mensagem de sucesso do registro da solicitação -->
+      <div class="alert alert-success" role="status" aria-live="polite">
+        <svg class="alert-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        <div>
+          <p class="alert-title">Solicitação de cancelamento registrada com sucesso</p>
+          <p class="alert-body">
+            O pedido de cancelamento da reserva <strong id="sucesso-codigo" style="font-family: var(--font-mono);"></strong> foi encaminhado para processamento pela Ocean Cruise. A situação da reserva foi atualizada para <strong>Cancelamento solicitado</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 26px;">
+        <div>
+          <h2 id="titulo-reembolso" class="section-title">
+            <span class="section-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </span>
+            Acompanhamento do reembolso
+          </h2>
+          <p class="section-desc">
+            Guarde o número de protocolo abaixo para acompanhar o processamento do seu pedido.
+          </p>
+        </div>
+      </div>
+
+      <div class="refund-grid">
+        <div class="refund-tile">
+          <span class="refund-tile-label">Número do protocolo</span>
+          <span class="refund-tile-value" id="reemb-protocolo">—</span>
+        </div>
+
+        <div class="refund-tile">
+          <span class="refund-tile-label">Situação</span>
+          <span class="processing-badge" id="reemb-situacao">
+            <span class="processing-dot" aria-hidden="true"></span>
+            Em processamento
+          </span>
+        </div>
+
+        <div class="refund-tile">
+          <span class="refund-tile-label">Multa aplicada</span>
+          <span class="refund-tile-value" id="reemb-multa">—</span>
+        </div>
+
+        <div class="refund-tile" style="background-color: var(--sky-100); border-color: var(--sky-500);">
+          <span class="refund-tile-label" style="color: var(--navy-800);">Valor previsto para reembolso</span>
+          <span class="refund-tile-value" id="reemb-valor">—</span>
+        </div>
+      </div>
+
+      <!-- Linha do tempo do processamento (alinhada ao BPMN) -->
+      <ol class="timeline" aria-label="Etapas do processamento do reembolso">
+        <li class="timeline-step is-done">
+          <span class="timeline-marker" aria-hidden="true">&#10003;</span>
+          <div>
+            <span class="timeline-title">Pedido registrado</span>
+            <span class="timeline-desc" id="timeline-data-pedido">Solicitação confirmada pelo passageiro.</span>
+          </div>
+        </li>
+        <li class="timeline-step is-current">
+          <span class="timeline-marker" aria-hidden="true">2</span>
+          <div>
+            <span class="timeline-title">Em processamento</span>
+            <span class="timeline-desc">A Ocean Cruise está processando o cancelamento e validando o reembolso.</span>
+          </div>
+        </li>
+        <li class="timeline-step is-pending">
+          <span class="timeline-marker" aria-hidden="true">3</span>
+          <div>
+            <span class="timeline-title">Conclusão do reembolso</span>
+            <span class="timeline-desc">Estorno efetuado conforme a forma de pagamento original.</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="alert alert-info" style="margin-top: 20px;" role="note">
+        <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <div>
+          <p class="alert-title">Informação sobre o reembolso</p>
+          <p class="alert-body">
+            O reembolso não é creditado de forma imediata. O valor previsto será processado conforme os procedimentos internos e prazos financeiros da Ocean Cruise, sendo estornado preferencialmente pelo mesmo meio de pagamento utilizado na compra.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>&copy; 2026 Ocean Cruise. Sistema de Reservas e Atendimento ao Passageiro.</span>
+      <span>Central de Reservas — Política de Cancelamento e Reembolso</span>
+    </div>
+  </footer>
+
+  <!-- Modal de confirmação antes de concluir o cancelamento -->
+  <div id="modal-confirmacao" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-titulo" class="modal-title">Confirmar solicitação de cancelamento</h2>
+        <button type="button" id="btn-fechar-modal-x" class="modal-close" aria-label="Fechar janela">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Tem certeza de que deseja cancelar esta reserva? Esta operação é definitiva e encaminhará o pedido para processamento pela Ocean Cruise.
+        </p>
+
+        <div class="modal-recap">
+          <div class="modal-recap-row">
+            <span>Reserva / Cruzeiro</span>
+            <strong id="modal-reserva-info">—</strong>
+          </div>
+          <div class="modal-recap-row">
+            <span>Data de cancelamento</span>
+            <strong id="modal-data-info">—</strong>
+          </div>
+          <div class="modal-recap-row">
+            <span>Multa aplicada</span>
+            <strong id="modal-multa-info" style="color: var(--error-text);">—</strong>
+          </div>
+          <div class="modal-recap-row">
+            <span>Reembolso previsto</span>
+            <strong id="modal-reembolso-info">—</strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-modal-voltar" class="btn btn-secondary">Voltar</button>
+        <button type="button" id="btn-modal-confirmar" class="btn btn-danger">
+          Sim, confirmar cancelamento
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         Dados fictícios da reserva e estado do fluxo
+         ====================================================================== */
+      const RESERVA_BASE = {
+        passageiro: "João da Silva",
+        cruzeiro: "Costa Brasileira",
+        dataEmbarque: "15/01/2027",
+        dataEmbarqueISO: "2027-01-15",
+        portoEmbarque: "Santos - SP",
+        cabine: "305",
+        valorPago: 3000.0,
+        situacaoInicial: "Reserva confirmada"
+      };
+
+      const DATA_SIMULACAO_PADRAO = "2027-01-10"; // 5 dias antes do embarque (10% de multa)
+
+      const estado = {
+        codigoReserva: "",
+        cancelamentoSolicitado: false,
+        protocolo: "",
+        simulacaoAtual: null
+      };
+
+      /* ======================================================================
+         Referências de elementos do DOM
+         ====================================================================== */
+      const formBuscaReserva = document.getElementById("form-busca-reserva");
+      const inputCodigoReserva = document.getElementById("codigo-reserva");
+      const grupoCodigoReserva = document.getElementById("grupo-codigo-reserva");
+      const erroCodigoReserva = document.getElementById("erro-codigo-reserva");
+
+      const headerPassengerName = document.getElementById("header-passenger-name");
+      const step1 = document.getElementById("step-1");
+      const step2 = document.getElementById("step-2");
+      const step3 = document.getElementById("step-3");
+
+      const secaoReserva = document.getElementById("secao-reserva");
+      const resumoReserva = document.getElementById("resumo-reserva");
+      const badgeSituacao = document.getElementById("badge-situacao");
+      const textoSituacaoBadge = document.getElementById("texto-situacao-badge");
+      const resumoCodigo = document.getElementById("resumo-codigo");
+      const resumoPassageiro = document.getElementById("resumo-passageiro");
+      const resumoCruzeiro = document.getElementById("resumo-cruzeiro");
+      const resumoData = document.getElementById("resumo-data");
+      const resumoPorto = document.getElementById("resumo-porto");
+      const resumoCabine = document.getElementById("resumo-cabine");
+      const resumoValor = document.getElementById("resumo-valor");
+      const resumoSituacao = document.getElementById("resumo-situacao");
+      const barraSolicitarCancelamento = document.getElementById("barra-solicitar-cancelamento");
+      const btnSolicitarCancelamento = document.getElementById("btn-solicitar-cancelamento");
+      const btnNovaBusca = document.getElementById("btn-nova-busca");
+
+      const alertaDesistencia = document.getElementById("alerta-desistencia");
+
+      const secaoSimulador = document.getElementById("secao-simulador");
+      const inputDataCancelamento = document.getElementById("data-cancelamento");
+      const grupoDataCancelamento = document.getElementById("grupo-data-cancelamento");
+      const linhasPolitica = document.querySelectorAll(".policy-table tbody tr");
+      const alertaDataInvalida = document.getElementById("alerta-data-invalida");
+      const alertaDataTitulo = document.getElementById("alerta-data-titulo");
+      const alertaDataMensagem = document.getElementById("alerta-data-mensagem");
+      const painelResultadoSimulacao = document.getElementById("painel-resultado-simulacao");
+
+      const simBadgeDias = document.getElementById("sim-badge-dias");
+      const simValorPago = document.getElementById("sim-valor-pago");
+      const simTempoRestante = document.getElementById("sim-tempo-restante");
+      const simPercentualMulta = document.getElementById("sim-percentual-multa");
+      const tileMulta = document.getElementById("tile-multa");
+      const simValorMulta = document.getElementById("sim-valor-multa");
+      const simSubMulta = document.getElementById("sim-sub-multa");
+      const simValorReembolso = document.getElementById("sim-valor-reembolso");
+
+      const secaoConfirmacao = document.getElementById("secao-confirmacao");
+      const confData = document.getElementById("conf-data");
+      const confMulta = document.getElementById("conf-multa");
+      const confReembolso = document.getElementById("conf-reembolso");
+      const btnDesistir = document.getElementById("btn-desistir");
+      const btnConfirmarCancelamento = document.getElementById("btn-confirmar-cancelamento");
+
+      const secaoReembolso = document.getElementById("secao-reembolso");
+      const sucessoCodigo = document.getElementById("sucesso-codigo");
+      const reembProtocolo = document.getElementById("reemb-protocolo");
+      const reembMulta = document.getElementById("reemb-multa");
+      const reembValor = document.getElementById("reemb-valor");
+      const timelineDataPedido = document.getElementById("timeline-data-pedido");
+
+      const modal = document.getElementById("modal-confirmacao");
+      const btnFecharModalX = document.getElementById("btn-fechar-modal-x");
+      const btnModalVoltar = document.getElementById("btn-modal-voltar");
+      const btnModalConfirmar = document.getElementById("btn-modal-confirmar");
+      const modalReservaInfo = document.getElementById("modal-reserva-info");
+      const modalDataInfo = document.getElementById("modal-data-info");
+      const modalMultaInfo = document.getElementById("modal-multa-info");
+      const modalReembolsoInfo = document.getElementById("modal-reembolso-info");
+
+      /* ======================================================================
+         Utilitários de Formatação e Cálculo da Política
+         ====================================================================== */
+      function formatarMoeda(valor) {
+        return valor.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+      }
+
+      function formatarDataBR(dataISO) {
+        if (!dataISO || !/^\d{4}-\d{2}-\d{2}$/.test(dataISO)) return "—";
+        const partes = dataISO.split("-");
+        return partes[2] + "/" + partes[1] + "/" + partes[0];
+      }
+
+      function calcularDiasRestantes(dataCancelamentoISO, dataEmbarqueISO) {
+        const p1 = dataCancelamentoISO.split("-").map(Number);
+        const p2 = dataEmbarqueISO.split("-").map(Number);
+        const utcCancel = Date.UTC(p1[0], p1[1] - 1, p1[2]);
+        const utcEmbarque = Date.UTC(p2[0], p2[1] - 1, p2[2]);
+        return Math.round((utcEmbarque - utcCancel) / 86400000);
+      }
+
+      function formatarTextoDias(dias) {
+        if (dias === 0) return "0 dias (dia do embarque)";
+        if (dias === 1) return "1 dia";
+        return dias + " dias";
+      }
+
+      function consultarPolitica(diasRestantes) {
+        if (diasRestantes > 7) {
+          return { faixa: "mais-de-7", percentual: 0 };
+        }
+        if (diasRestantes >= 5) {
+          return { faixa: "7-a-5", percentual: 10 };
+        }
+        if (diasRestantes >= 3) {
+          return { faixa: "4-a-3", percentual: 20 };
+        }
+        if (diasRestantes === 2) {
+          return { faixa: "2-dias", percentual: 30 };
+        }
+        return { faixa: "1-ou-menos", percentual: 50 };
+      }
+
+      function atualizarEtapas(etapaAtual) {
+        const passos = [step1, step2, step3];
+        passos.forEach(function (el, idx) {
+          const numero = idx + 1;
+          el.classList.remove("is-active", "is-done");
+          if (numero < etapaAtual) {
+            el.classList.add("is-done");
+          } else if (numero === etapaAtual) {
+            el.classList.add("is-active");
+          }
+        });
+      }
+
+      function destacarLinhaPolitica(faixaAtiva) {
+        linhasPolitica.forEach(function (tr) {
+          tr.classList.remove("is-current-rule");
+          const badgeExistente = tr.querySelector(".rule-badge");
+          if (badgeExistente) badgeExistente.remove();
+
+          if (faixaAtiva && tr.dataset.faixa === faixaAtiva) {
+            tr.classList.add("is-current-rule");
+            const badge = document.createElement("span");
+            badge.className = "rule-badge";
+            badge.textContent = "Aplicada";
+            tr.cells[0].appendChild(badge);
+          }
+        });
+      }
+
+      function atualizarSituacaoReserva(statusTexto, solicitado) {
+        resumoSituacao.textContent = statusTexto;
+        textoSituacaoBadge.textContent = statusTexto;
+        badgeSituacao.classList.toggle("is-confirmed", !solicitado);
+        badgeSituacao.classList.toggle("is-requested", solicitado);
+      }
+
+      /* ======================================================================
+         Cálculo e Renderização do Simulador
+         ====================================================================== */
+      function atualizarSimulacao() {
+        const dataISO = inputDataCancelamento.value;
+        grupoDataCancelamento.classList.remove("has-error");
+
+        if (!dataISO || !/^\d{4}-\d{2}-\d{2}$/.test(dataISO)) {
+          estado.simulacaoAtual = null;
+          destacarLinhaPolitica(null);
+          grupoDataCancelamento.classList.add("has-error");
+
+          alertaDataTitulo.textContent = "Informe uma data de cancelamento";
+          alertaDataMensagem.textContent =
+            "Selecione uma data válida para calcular o valor da multa e o reembolso previsto.";
+          alertaDataInvalida.hidden = false;
+          painelResultadoSimulacao.hidden = true;
+
+          confData.textContent = "—";
+          confMulta.textContent = "—";
+          confReembolso.textContent = "—";
+          btnConfirmarCancelamento.disabled = true;
+          return;
+        }
+
+        const diasRestantes = calcularDiasRestantes(dataISO, RESERVA_BASE.dataEmbarqueISO);
+
+        // Regra: data de cancelamento não pode ser posterior à data de embarque
+        if (diasRestantes < 0) {
+          estado.simulacaoAtual = null;
+          destacarLinhaPolitica(null);
+          grupoDataCancelamento.classList.add("has-error");
+
+          alertaDataTitulo.textContent = "Cancelamento não permitido por este fluxo";
+          alertaDataMensagem.textContent =
+            "A data informada (" +
+            formatarDataBR(dataISO) +
+            ") é posterior à data de embarque (" +
+            RESERVA_BASE.dataEmbarque +
+            "). Como a viagem já ultrapassou a data de embarque, não é possível solicitar o cancelamento por este fluxo.";
+          alertaDataInvalida.hidden = false;
+          painelResultadoSimulacao.hidden = true;
+
+          confData.textContent = formatarDataBR(dataISO);
+          confMulta.textContent = "Indisponível";
+          confReembolso.textContent = "Indisponível";
+          btnConfirmarCancelamento.disabled = true;
+          return;
+        }
+
+        // Consulta política e calcula multa e reembolso
+        const regra = consultarPolitica(diasRestantes);
+        const valorMulta = RESERVA_BASE.valorPago * (regra.percentual / 100);
+        const valorReembolso = RESERVA_BASE.valorPago - valorMulta;
+
+        estado.simulacaoAtual = {
+          dataISO: dataISO,
+          dataBR: formatarDataBR(dataISO),
+          diasRestantes: diasRestantes,
+          percentual: regra.percentual,
+          valorMulta: valorMulta,
+          valorReembolso: valorReembolso
+        };
+
+        alertaDataInvalida.hidden = true;
+        painelResultadoSimulacao.hidden = false;
+        destacarLinhaPolitica(regra.faixa);
+
+        const textoDias = formatarTextoDias(diasRestantes);
+        simBadgeDias.textContent =
+          diasRestantes === 0
+            ? "Dia do embarque"
+            : textoDias + " até o embarque";
+        simValorPago.textContent = formatarMoeda(RESERVA_BASE.valorPago);
+        simTempoRestante.textContent = textoDias;
+        simPercentualMulta.textContent = regra.percentual + "%";
+        simValorMulta.textContent = formatarMoeda(valorMulta);
+        simSubMulta.textContent =
+          regra.percentual === 0
+            ? "Isento de multa de cancelamento"
+            : regra.percentual + "% sobre " + formatarMoeda(RESERVA_BASE.valorPago);
+        simValorReembolso.textContent = formatarMoeda(valorReembolso);
+        tileMulta.classList.toggle("is-zero", regra.percentual === 0);
+
+        // Atualiza resumo da seção de confirmação
+        confData.textContent = estado.simulacaoAtual.dataBR;
+        confMulta.textContent =
+          regra.percentual + "% — " + formatarMoeda(valorMulta);
+        confReembolso.textContent = formatarMoeda(valorReembolso);
+        btnConfirmarCancelamento.disabled = false;
+      }
+
+      /* ======================================================================
+         Fluxo 1: Busca de Reserva
+         ====================================================================== */
+      inputCodigoReserva.addEventListener("input", function () {
+        grupoCodigoReserva.classList.remove("has-error");
+        inputCodigoReserva.removeAttribute("aria-invalid");
+        erroCodigoReserva.textContent = "";
+      });
+
+      formBuscaReserva.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const codigoDigitado = inputCodigoReserva.value.trim().toUpperCase();
+        if (!codigoDigitado) {
+          grupoCodigoReserva.classList.add("has-error");
+          inputCodigoReserva.setAttribute("aria-invalid", "true");
+          erroCodigoReserva.textContent = "Informe o código da reserva para continuar.";
+          inputCodigoReserva.focus();
+          return;
+        }
+
+        if (codigoDigitado.length < 3) {
+          grupoCodigoReserva.classList.add("has-error");
+          inputCodigoReserva.setAttribute("aria-invalid", "true");
+          erroCodigoReserva.textContent = "O código da reserva deve ter pelo menos 3 caracteres.";
+          inputCodigoReserva.focus();
+          return;
+        }
+
+        estado.codigoReserva = codigoDigitado;
+        estado.cancelamentoSolicitado = false;
+        estado.protocolo = "";
+        estado.simulacaoAtual = null;
+
+        // Apresenta os dados da reserva localizada
+        resumoCodigo.textContent = "Reserva " + estado.codigoReserva;
+        resumoPassageiro.textContent = RESERVA_BASE.passageiro;
+        resumoCruzeiro.textContent = RESERVA_BASE.cruzeiro;
+        resumoData.textContent = RESERVA_BASE.dataEmbarque;
+        resumoPorto.textContent = RESERVA_BASE.portoEmbarque;
+        resumoCabine.textContent = RESERVA_BASE.cabine;
+        resumoValor.textContent = formatarMoeda(RESERVA_BASE.valorPago);
+        atualizarSituacaoReserva(RESERVA_BASE.situacaoInicial, false);
+
+        headerPassengerName.textContent = "· " + RESERVA_BASE.passageiro;
+        headerPassengerName.hidden = false;
+
+        resumoReserva.hidden = false;
+        barraSolicitarCancelamento.hidden = false;
+        alertaDesistencia.hidden = true;
+        secaoSimulador.hidden = true;
+        secaoConfirmacao.hidden = true;
+        secaoReembolso.hidden = true;
+
+        atualizarEtapas(1);
+        resumoReserva.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      btnNovaBusca.addEventListener("click", function () {
+        estado.codigoReserva = "";
+        estado.cancelamentoSolicitado = false;
+        estado.protocolo = "";
+        estado.simulacaoAtual = null;
+
+        resumoReserva.hidden = true;
+        alertaDesistencia.hidden = true;
+        secaoSimulador.hidden = true;
+        secaoConfirmacao.hidden = true;
+        secaoReembolso.hidden = true;
+        headerPassengerName.hidden = true;
+        headerPassengerName.textContent = "";
+
+        atualizarEtapas(1);
+        inputCodigoReserva.value = "";
+        inputCodigoReserva.focus();
+        secaoReserva.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      /* ======================================================================
+         Fluxo 2: Solicitação, Simulação e Decisão (Confirmar / Desistir)
+         ====================================================================== */
+      btnSolicitarCancelamento.addEventListener("click", function () {
+        alertaDesistencia.hidden = true;
+        barraSolicitarCancelamento.hidden = true;
+
+        inputDataCancelamento.value = DATA_SIMULACAO_PADRAO;
+        atualizarSimulacao();
+
+        secaoSimulador.hidden = false;
+        secaoConfirmacao.hidden = false;
+        atualizarEtapas(2);
+        secaoSimulador.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      inputDataCancelamento.addEventListener("input", atualizarSimulacao);
+      inputDataCancelamento.addEventListener("change", atualizarSimulacao);
+
+      btnDesistir.addEventListener("click", function () {
+        secaoSimulador.hidden = true;
+        secaoConfirmacao.hidden = true;
+        barraSolicitarCancelamento.hidden = false;
+        alertaDesistencia.hidden = false;
+        atualizarEtapas(1);
+        alertaDesistencia.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      /* ======================================================================
+         Fluxo 3: Modal de Confirmação e Acompanhamento do Reembolso
+         ====================================================================== */
+      function abrirModalConfirmacao() {
+        if (!estado.simulacaoAtual) return;
+        const sim = estado.simulacaoAtual;
+
+        modalReservaInfo.textContent =
+          estado.codigoReserva + " · " + RESERVA_BASE.cruzeiro;
+        modalDataInfo.textContent =
+          sim.dataBR + " (" + formatarTextoDias(sim.diasRestantes) + ")";
+        modalMultaInfo.textContent =
+          sim.percentual + "% (" + formatarMoeda(sim.valorMulta) + ")";
+        modalReembolsoInfo.textContent = formatarMoeda(sim.valorReembolso);
+
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        btnModalVoltar.focus();
+      }
+
+      function fecharModalConfirmacao() {
+        modal.hidden = true;
+        document.body.style.overflow = "";
+      }
+
+      btnConfirmarCancelamento.addEventListener("click", abrirModalConfirmacao);
+      btnModalVoltar.addEventListener("click", fecharModalConfirmacao);
+      btnFecharModalX.addEventListener("click", fecharModalConfirmacao);
+
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          fecharModalConfirmacao();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.hidden) {
+          fecharModalConfirmacao();
+        }
+      });
+
+      btnModalConfirmar.addEventListener("click", function () {
+        if (!estado.simulacaoAtual) return;
+        const sim = estado.simulacaoAtual;
+
+        fecharModalConfirmacao();
+
+        estado.cancelamentoSolicitado = true;
+        const sufixo = String(Math.floor(100000 + Math.random() * 900000));
+        estado.protocolo = "OC-CAN-" + sufixo;
+
+        // Atualiza situação da reserva para "Cancelamento solicitado"
+        atualizarSituacaoReserva("Cancelamento solicitado", true);
+
+        // Preenche seção de acompanhamento do reembolso (status permanece "Em processamento")
+        sucessoCodigo.textContent = estado.codigoReserva;
+        reembProtocolo.textContent = estado.protocolo;
+        reembMulta.textContent =
+          sim.percentual + "% (" + formatarMoeda(sim.valorMulta) + ")";
+        reembValor.textContent = formatarMoeda(sim.valorReembolso);
+        timelineDataPedido.textContent =
+          "Solicitação registrada em " + sim.dataBR + " sob protocolo " + estado.protocolo + ".";
+
+        // Oculta simulador e confirmação e exibe o acompanhamento
+        barraSolicitarCancelamento.hidden = true;
+        alertaDesistencia.hidden = true;
+        secaoSimulador.hidden = true;
+        secaoConfirmacao.hidden = true;
+        secaoReembolso.hidden = false;
+
+        atualizarEtapas(3);
+        secaoReembolso.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    })();
+  </script>
+</body>
+</html>

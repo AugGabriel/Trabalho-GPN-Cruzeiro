@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_CancelamentoReembolsoReduzido" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_CancelamentoReduzido">
+    <bpmn:participant id="Participant_Passageiro" name="Passageiro" processRef="Process_Passageiro" />
+    <bpmn:participant id="Participant_Sistema" name="Sistema de Reservas" processRef="Process_Sistema" />
+    <bpmn:participant id="Participant_Companhia" name="Companhia de Cruzeiro / Setor Financeiro" processRef="Process_Companhia" />
+    <bpmn:messageFlow id="MF_1" name="Código da reserva" sourceRef="Task_1" targetRef="Start_Sistema" />
+    <bpmn:messageFlow id="MF_2" name="Dados da reserva" sourceRef="Task_2" targetRef="Catch_DadosReserva" />
+    <bpmn:messageFlow id="MF_3" name="Solicitação de cancelamento" sourceRef="Task_3" targetRef="Catch_Solicitacao" />
+    <bpmn:messageFlow id="MF_4" name="Multa e reembolso previsto" sourceRef="Task_6" targetRef="Catch_Valores" />
+    <bpmn:messageFlow id="MF_5" name="Confirmação" sourceRef="Task_7_Sim" targetRef="Catch_Confirmacao" />
+    <bpmn:messageFlow id="MF_6" name="Pedido para processamento" sourceRef="Task_8" targetRef="Start_Companhia" />
+    <bpmn:messageFlow id="MF_7_Nao" name="Cancelado sem reembolso" sourceRef="End_Companhia_SemReembolso" targetRef="Catch_Processamento" />
+    <bpmn:messageFlow id="MF_7_Sim" name="Reembolso processado" sourceRef="Task_9b" targetRef="Catch_Processamento" />
+    <bpmn:messageFlow id="MF_8" name="Resultado e status do reembolso" sourceRef="Task_10" targetRef="Catch_Resultado" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Passageiro" isExecutable="false">
+    <bpmn:startEvent id="Start_Passageiro" name="Início">
+      <bpmn:outgoing>SF_P1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_1" name="1. Acessar o sistema e informar o código da reserva">
+      <bpmn:incoming>SF_P1</bpmn:incoming>
+      <bpmn:outgoing>SF_P2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_DadosReserva" name="Dados recebidos">
+      <bpmn:incoming>SF_P2</bpmn:incoming>
+      <bpmn:outgoing>SF_P3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_DadosReserva" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_3" name="3. Solicitar o cancelamento">
+      <bpmn:incoming>SF_P3</bpmn:incoming>
+      <bpmn:outgoing>SF_P4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_Valores" name="Valores recebidos">
+      <bpmn:incoming>SF_P4</bpmn:incoming>
+      <bpmn:outgoing>SF_P5</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Valores" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gw_7" name="7. Confirmar cancelamento?">
+      <bpmn:incoming>SF_P5</bpmn:incoming>
+      <bpmn:outgoing>SF_P6_Nao</bpmn:outgoing>
+      <bpmn:outgoing>SF_P8_Sim</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_7_Nao" name="Desistir do cancelamento">
+      <bpmn:incoming>SF_P6_Nao</bpmn:incoming>
+      <bpmn:outgoing>SF_P7_EndNao</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Passageiro_Desistencia" name="Encerrado sem cancelar">
+      <bpmn:incoming>SF_P7_EndNao</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_7_Sim" name="Confirmar o cancelamento">
+      <bpmn:incoming>SF_P8_Sim</bpmn:incoming>
+      <bpmn:outgoing>SF_P9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Catch_Resultado" name="Resultado recebido">
+      <bpmn:incoming>SF_P9</bpmn:incoming>
+      <bpmn:outgoing>SF_P10</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Resultado" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="End_Passageiro" name="Processo encerrado">
+      <bpmn:incoming>SF_P10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF_P1" sourceRef="Start_Passageiro" targetRef="Task_1" />
+    <bpmn:sequenceFlow id="SF_P2" sourceRef="Task_1" targetRef="Catch_DadosReserva" />
+    <bpmn:sequenceFlow id="SF_P3" sourceRef="Catch_DadosReserva" targetRef="Task_3" />
+    <bpmn:sequenceFlow id="SF_P4" sourceRef="Task_3" targetRef="Catch_Valores" />
+    <bpmn:sequenceFlow id="SF_P5" sourceRef="Catch_Valores" targetRef="Gw_7" />
+    <bpmn:sequenceFlow id="SF_P6_Nao" name="Não" sourceRef="Gw_7" targetRef="Task_7_Nao" />
+    <bpmn:sequenceFlow id="SF_P8_Sim" name="Sim" sourceRef="Gw_7" targetRef="Task_7_Sim" />
+    <bpmn:sequenceFlow id="SF_P7_EndNao" sourceRef="Task_7_Nao" targetRef="End_Passageiro_Desistencia" />
+    <bpmn:sequenceFlow id="SF_P9" sourceRef="Task_7_Sim" targetRef="Catch_Resultado" />
+    <bpmn:sequenceFlow id="SF_P10" sourceRef="Catch_Resultado" targetRef="End_Passageiro" />
+  </bpmn:process>
+  <bpmn:process id="Process_Sistema" isExecutable="false">
+    <bpmn:startEvent id="Start_Sistema" name="Código recebido">
+      <bpmn:outgoing>SF_S1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Start_Sistema" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_2" name="2. Localizar e apresentar os dados da reserva">
+      <bpmn:incoming>SF_S1</bpmn:incoming>
+      <bpmn:outgoing>SF_S2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Catch_Solicitacao" name="Pedido recebido">
+      <bpmn:incoming>SF_S2</bpmn:incoming>
+      <bpmn:outgoing>SF_S3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Solicitacao" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_4" name="4. Consultar a política de cancelamento da companhia">
+      <bpmn:incoming>SF_S3</bpmn:incoming>
+      <bpmn:outgoing>SF_S4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_5" name="5. Calcular multa conforme proximidade do embarque">
+      <bpmn:incoming>SF_S4</bpmn:incoming>
+      <bpmn:outgoing>SF_S5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_6" name="6. Apresentar valor da multa e valor previsto para reembolso">
+      <bpmn:incoming>SF_S5</bpmn:incoming>
+      <bpmn:outgoing>SF_S6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Catch_Confirmacao" name="Confirmação recebida">
+      <bpmn:incoming>SF_S6</bpmn:incoming>
+      <bpmn:outgoing>SF_S7</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Confirmacao" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_8" name="8. Registrar pedido e encaminhar para processamento">
+      <bpmn:incoming>SF_S7</bpmn:incoming>
+      <bpmn:outgoing>SF_S8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Catch_Processamento" name="Retorno da companhia">
+      <bpmn:incoming>SF_S8</bpmn:incoming>
+      <bpmn:outgoing>SF_S9</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Catch_Processamento" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_10" name="10. Informar ao passageiro o resultado e o status do reembolso">
+      <bpmn:incoming>SF_S9</bpmn:incoming>
+      <bpmn:outgoing>SF_S10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Sistema" name="Notificação concluída">
+      <bpmn:incoming>SF_S10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF_S1" sourceRef="Start_Sistema" targetRef="Task_2" />
+    <bpmn:sequenceFlow id="SF_S2" sourceRef="Task_2" targetRef="Catch_Solicitacao" />
+    <bpmn:sequenceFlow id="SF_S3" sourceRef="Catch_Solicitacao" targetRef="Task_4" />
+    <bpmn:sequenceFlow id="SF_S4" sourceRef="Task_4" targetRef="Task_5" />
+    <bpmn:sequenceFlow id="SF_S5" sourceRef="Task_5" targetRef="Task_6" />
+    <bpmn:sequenceFlow id="SF_S6" sourceRef="Task_6" targetRef="Catch_Confirmacao" />
+    <bpmn:sequenceFlow id="SF_S7" sourceRef="Catch_Confirmacao" targetRef="Task_8" />
+    <bpmn:sequenceFlow id="SF_S8" sourceRef="Task_8" targetRef="Catch_Processamento" />
+    <bpmn:sequenceFlow id="SF_S9" sourceRef="Catch_Processamento" targetRef="Task_10" />
+    <bpmn:sequenceFlow id="SF_S10" sourceRef="Task_10" targetRef="End_Sistema" />
+  </bpmn:process>
+  <bpmn:process id="Process_Companhia" isExecutable="false">
+    <bpmn:startEvent id="Start_Companhia" name="Pedido recebido">
+      <bpmn:outgoing>SF_C1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Start_Companhia" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_9a" name="9. Realizar o cancelamento da reserva">
+      <bpmn:incoming>SF_C1</bpmn:incoming>
+      <bpmn:outgoing>SF_C2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_9" name="Há valor a reembolsar?">
+      <bpmn:incoming>SF_C2</bpmn:incoming>
+      <bpmn:outgoing>SF_C3_Sim</bpmn:outgoing>
+      <bpmn:outgoing>SF_C5_Nao</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Companhia_SemReembolso" name="Cancelado sem reembolso">
+      <bpmn:incoming>SF_C5_Nao</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MsgDef_End_Companhia_SemReembolso" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_Companhia_ComReembolso" name="Reembolso concluído">
+      <bpmn:incoming>SF_C4_EndSim</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_9b" name="Processar o reembolso">
+      <bpmn:incoming>SF_C3_Sim</bpmn:incoming>
+      <bpmn:outgoing>SF_C4_EndSim</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="SF_C1" sourceRef="Start_Companhia" targetRef="Task_9a" />
+    <bpmn:sequenceFlow id="SF_C2" sourceRef="Task_9a" targetRef="Gw_9" />
+    <bpmn:sequenceFlow id="SF_C3_Sim" name="Sim" sourceRef="Gw_9" targetRef="Task_9b" />
+    <bpmn:sequenceFlow id="SF_C5_Nao" name="Não" sourceRef="Gw_9" targetRef="End_Companhia_SemReembolso" />
+    <bpmn:sequenceFlow id="SF_C4_EndSim" sourceRef="Task_9b" targetRef="End_Companhia_ComReembolso" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_CancelamentoReduzido">
+      <bpmndi:BPMNShape id="Participant_Passageiro_di" bpmnElement="Participant_Passageiro" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2710" height="255" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Passageiro_di" bpmnElement="Start_Passageiro">
+        <dc:Bounds x="240" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="242" y="184" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_1_di" bpmnElement="Task_1">
+        <dc:Bounds x="325" y="120" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_DadosReserva_di" bpmnElement="Catch_DadosReserva">
+        <dc:Bounds x="565" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="543" y="114" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_3_di" bpmnElement="Task_3">
+        <dc:Bounds x="660" y="120" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Valores_di" bpmnElement="Catch_Valores">
+        <dc:Bounds x="1345" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1320" y="114" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_7_di" bpmnElement="Gw_7" isMarkerVisible="true">
+        <dc:Bounds x="1470" y="135" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1450" y="98" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_7_Nao_di" bpmnElement="Task_7_Nao">
+        <dc:Bounds x="1415" y="225" width="155" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Passageiro_Desistencia_di" bpmnElement="End_Passageiro_Desistencia">
+        <dc:Bounds x="1615" y="239" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1588" y="279" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_7_Sim_di" bpmnElement="Task_7_Sim">
+        <dc:Bounds x="1645" y="120" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Resultado_di" bpmnElement="Catch_Resultado">
+        <dc:Bounds x="2615" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2588" y="114" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Passageiro_di" bpmnElement="End_Passageiro">
+        <dc:Bounds x="2735" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2713" y="184" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_P1_di" bpmnElement="SF_P1">
+        <di:waypoint x="276" y="160" />
+        <di:waypoint x="325" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P2_di" bpmnElement="SF_P2">
+        <di:waypoint x="500" y="160" />
+        <di:waypoint x="565" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P3_di" bpmnElement="SF_P3">
+        <di:waypoint x="601" y="160" />
+        <di:waypoint x="660" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P4_di" bpmnElement="SF_P4">
+        <di:waypoint x="825" y="160" />
+        <di:waypoint x="1345" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P5_di" bpmnElement="SF_P5">
+        <di:waypoint x="1381" y="160" />
+        <di:waypoint x="1470" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P6_Nao_di" bpmnElement="SF_P6_Nao">
+        <di:waypoint x="1495" y="185" />
+        <di:waypoint x="1492" y="225" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1503" y="198" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P7_EndNao_di" bpmnElement="SF_P7_EndNao">
+        <di:waypoint x="1570" y="257" />
+        <di:waypoint x="1615" y="257" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P8_Sim_di" bpmnElement="SF_P8_Sim">
+        <di:waypoint x="1520" y="160" />
+        <di:waypoint x="1645" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1568" y="142" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P9_di" bpmnElement="SF_P9">
+        <di:waypoint x="1810" y="160" />
+        <di:waypoint x="2615" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_P10_di" bpmnElement="SF_P10">
+        <di:waypoint x="2651" y="160" />
+        <di:waypoint x="2735" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Sistema_di" bpmnElement="Participant_Sistema" isHorizontal="true">
+        <dc:Bounds x="160" y="350" width="2710" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Sistema_di" bpmnElement="Start_Sistema">
+        <dc:Bounds x="395" y="447" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="373" y="489" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_2_di" bpmnElement="Task_2">
+        <dc:Bounds x="495" y="425" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Solicitacao_di" bpmnElement="Catch_Solicitacao">
+        <dc:Bounds x="725" y="447" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="703" y="489" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_4_di" bpmnElement="Task_4">
+        <dc:Bounds x="815" y="425" width="185" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_5_di" bpmnElement="Task_5">
+        <dc:Bounds x="1045" y="425" width="185" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_6_di" bpmnElement="Task_6">
+        <dc:Bounds x="1270" y="425" width="195" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Confirmacao_di" bpmnElement="Catch_Confirmacao">
+        <dc:Bounds x="1710" y="447" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1683" y="489" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_8_di" bpmnElement="Task_8">
+        <dc:Bounds x="1805" y="425" width="190" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Processamento_di" bpmnElement="Catch_Processamento">
+        <dc:Bounds x="2392" y="447" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2365" y="413" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_10_di" bpmnElement="Task_10">
+        <dc:Bounds x="2535" y="425" width="195" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Sistema_di" bpmnElement="End_Sistema">
+        <dc:Bounds x="2780" y="447" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2758" y="489" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_S1_di" bpmnElement="SF_S1">
+        <di:waypoint x="431" y="465" />
+        <di:waypoint x="495" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S2_di" bpmnElement="SF_S2">
+        <di:waypoint x="670" y="465" />
+        <di:waypoint x="725" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S3_di" bpmnElement="SF_S3">
+        <di:waypoint x="761" y="465" />
+        <di:waypoint x="815" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S4_di" bpmnElement="SF_S4">
+        <di:waypoint x="1000" y="465" />
+        <di:waypoint x="1045" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S5_di" bpmnElement="SF_S5">
+        <di:waypoint x="1230" y="465" />
+        <di:waypoint x="1270" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S6_di" bpmnElement="SF_S6">
+        <di:waypoint x="1465" y="465" />
+        <di:waypoint x="1710" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S7_di" bpmnElement="SF_S7">
+        <di:waypoint x="1746" y="465" />
+        <di:waypoint x="1805" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S8_di" bpmnElement="SF_S8">
+        <di:waypoint x="1995" y="465" />
+        <di:waypoint x="2392" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S9_di" bpmnElement="SF_S9">
+        <di:waypoint x="2428" y="465" />
+        <di:waypoint x="2535" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S10_di" bpmnElement="SF_S10">
+        <di:waypoint x="2730" y="465" />
+        <di:waypoint x="2780" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Companhia_di" bpmnElement="Participant_Companhia" isHorizontal="true">
+        <dc:Bounds x="160" y="615" width="2710" height="275" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Companhia_di" bpmnElement="Start_Companhia">
+        <dc:Bounds x="1882" y="702" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1860" y="744" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_9a_di" bpmnElement="Task_9a">
+        <dc:Bounds x="1975" y="680" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_9_di" bpmnElement="Gw_9" isMarkerVisible="true">
+        <dc:Bounds x="2205" y="695" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2185" y="658" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Companhia_SemReembolso_di" bpmnElement="End_Companhia_SemReembolso">
+        <dc:Bounds x="2315" y="797" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2288" y="837" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Companhia_ComReembolso_di" bpmnElement="End_Companhia_ComReembolso">
+        <dc:Bounds x="2662" y="702" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2640" y="744" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_9b_di" bpmnElement="Task_9b">
+        <dc:Bounds x="2385" y="680" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_C1_di" bpmnElement="SF_C1">
+        <di:waypoint x="1918" y="720" />
+        <di:waypoint x="1975" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_C2_di" bpmnElement="SF_C2">
+        <di:waypoint x="2150" y="720" />
+        <di:waypoint x="2205" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_C3_Sim_di" bpmnElement="SF_C3_Sim">
+        <di:waypoint x="2255" y="720" />
+        <di:waypoint x="2385" y="720" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2290" y="702" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_C4_EndSim_di" bpmnElement="SF_C4_EndSim">
+        <di:waypoint x="2555" y="720" />
+        <di:waypoint x="2662" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_C5_Nao_di" bpmnElement="SF_C5_Nao">
+        <di:waypoint x="2230" y="745" />
+        <di:waypoint x="2230" y="815" />
+        <di:waypoint x="2315" y="815" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2238" y="770" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <di:waypoint x="413" y="200" />
+        <di:waypoint x="413" y="447" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="315" y="273" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_2_di" bpmnElement="MF_2">
+        <di:waypoint x="583" y="425" />
+        <di:waypoint x="583" y="178" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="486" y="243" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_3_di" bpmnElement="MF_3">
+        <di:waypoint x="743" y="200" />
+        <di:waypoint x="743" y="447" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="755" y="266" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_4_di" bpmnElement="MF_4">
+        <di:waypoint x="1363" y="425" />
+        <di:waypoint x="1363" y="178" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1294" y="250" width="52" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_5_di" bpmnElement="MF_5">
+        <di:waypoint x="1728" y="200" />
+        <di:waypoint x="1728" y="447" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1738" y="273" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_6_di" bpmnElement="MF_6">
+        <di:waypoint x="1900" y="505" />
+        <di:waypoint x="1900" y="702" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1812" y="536" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_7_Nao_di" bpmnElement="MF_7_Nao">
+        <di:waypoint x="2333" y="797" />
+        <di:waypoint x="2333" y="597" />
+        <di:waypoint x="2401" y="597" />
+        <di:waypoint x="2401" y="480" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2281" y="526.0000000000001" width="77" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_7_Sim_di" bpmnElement="MF_7_Sim">
+        <di:waypoint x="2419" y="680" />
+        <di:waypoint x="2419" y="480" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2441" y="546" width="57" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_8_di" bpmnElement="MF_8">
+        <di:waypoint x="2633" y="425" />
+        <di:waypoint x="2633" y="178" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2550" y="260" width="59" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
