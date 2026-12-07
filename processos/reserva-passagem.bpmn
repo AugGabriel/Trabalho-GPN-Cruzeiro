@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_01kwiuv" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_06zpq7a">
+    <bpmn:participant id="Participant_0yq6mjv" name="Passageiro" processRef="Process_15oq8bg" />
+    <bpmn:participant id="Participant_1gce2b7" name="Empresa de cruzeiros" processRef="Process_1sz5kid" />
+    <bpmn:messageFlow id="Flow_0uffau1" name="Solicitação de cotação" sourceRef="Participant_0yq6mjv" targetRef="Participant_1gce2b7" />
+    <bpmn:messageFlow id="Flow_1upvevg" name="Listagem de viagens disponíveis" sourceRef="Participant_1gce2b7" targetRef="Participant_0yq6mjv" />
+    <bpmn:messageFlow id="Flow_1hzfrsy" name="Viagem escolhida, tipo de cabine e número de passageiros" sourceRef="Participant_0yq6mjv" targetRef="Participant_1gce2b7" />
+    <bpmn:messageFlow id="Flow_13ynyln" name="Solicitação dos dados do passageiro" sourceRef="Participant_1gce2b7" targetRef="Participant_0yq6mjv" />
+    <bpmn:messageFlow id="Flow_11nfbo7" name="Dados do passageiro" sourceRef="Participant_0yq6mjv" targetRef="Participant_1gce2b7" />
+    <bpmn:messageFlow id="Flow_0t564sk" name="Solicitação de pagamento do sinal" sourceRef="Participant_1gce2b7" targetRef="Participant_0yq6mjv" />
+    <bpmn:messageFlow id="Flow_18emzqf" name="Confirmação da reserva" sourceRef="Participant_1gce2b7" targetRef="Participant_0yq6mjv" />
+    <bpmn:messageFlow id="Flow_0ps8hgu" name="Proposta de reserva" sourceRef="Participant_1gce2b7" targetRef="Participant_0yq6mjv" />
+    <bpmn:messageFlow id="Flow_02j2vk8" name="Confirmação da proposta" sourceRef="Participant_0yq6mjv" targetRef="Participant_1gce2b7" />
+    <bpmn:messageFlow id="Flow_0kdxcoo" name="Pagamento do sinal" sourceRef="Participant_0yq6mjv" targetRef="Participant_1gce2b7" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_15oq8bg" isExecutable="false" />
+  <bpmn:process id="Process_1sz5kid" isExecutable="false" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_06zpq7a">
+      <bpmndi:BPMNShape id="Participant_0yq6mjv_di" bpmnElement="Participant_0yq6mjv" isHorizontal="true">
+        <dc:Bounds x="160" y="100" width="1550" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0c36wqs" bpmnElement="Participant_1gce2b7" isHorizontal="true">
+        <dc:Bounds x="160" y="290" width="1550" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0uffau1_di" bpmnElement="Flow_0uffau1">
+        <di:waypoint x="240" y="170" />
+        <di:waypoint x="240" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="237" y="216" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1upvevg_di" bpmnElement="Flow_1upvevg">
+        <di:waypoint x="400" y="290" />
+        <di:waypoint x="400" y="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="410" y="210" width="60" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1hzfrsy_di" bpmnElement="Flow_1hzfrsy">
+        <di:waypoint x="560" y="170" />
+        <di:waypoint x="560" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="565" y="203" width="90" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02j2vk8_di" bpmnElement="Flow_02j2vk8">
+        <di:waypoint x="880" y="170" />
+        <di:waypoint x="880" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="885" y="216" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13ynyln_di" bpmnElement="Flow_13ynyln">
+        <di:waypoint x="1040" y="290" />
+        <di:waypoint x="1040" y="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1043" y="210" width="74" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11nfbo7_di" bpmnElement="Flow_11nfbo7">
+        <di:waypoint x="1200" y="170" />
+        <di:waypoint x="1200" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1213" y="216" width="54" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0t564sk_di" bpmnElement="Flow_0t564sk">
+        <di:waypoint x="1360" y="290" />
+        <di:waypoint x="1360" y="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1363" y="210" width="70" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18emzqf_di" bpmnElement="Flow_18emzqf">
+        <di:waypoint x="1680" y="290" />
+        <di:waypoint x="1680" y="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1682" y="216" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ps8hgu_di" bpmnElement="Flow_0ps8hgu">
+        <di:waypoint x="720" y="290" />
+        <di:waypoint x="720" y="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="730" y="216" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0kdxcoo_di" bpmnElement="Flow_0kdxcoo">
+        <di:waypoint x="1517" y="170" />
+        <di:waypoint x="1517" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1524" y="216" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

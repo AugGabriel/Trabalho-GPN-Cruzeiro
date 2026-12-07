@@ -1,0 +1,3 @@
+Como passageiro,
+quero selecionar uma cabine específica de uma viagem específica e tê-la reservada para mim por um prazo limitado,
+para poder pagar o sinal sem correr o risco de perder a cabine para outro passageiro.
