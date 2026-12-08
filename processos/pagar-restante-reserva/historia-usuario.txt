@@ -1,0 +1,3 @@
+Como passageiro,
+quero pagar o saldo restante da minha reserva confirmada até a data limite,
+para evitar o cancelamento e poder receber meus documentos de embarque.
