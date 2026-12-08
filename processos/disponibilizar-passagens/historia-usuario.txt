@@ -1,0 +1,11 @@
+Disponibilizar passagens para venda
+Como empresa,
+quero disponibilizar passagens para compra na plataforma, associadas aos seus respectivos cruzeiros e com valores, tipos e benefícios especificados,
+para que todas possam ser vendidas para passageiros.
+
+Critérios de aceitação
+1. Cada lote de passagens está associado a um cruzeiro e tem tipo de cabine, valor unitário, quantidade e benefícios
+2. Após o cadastro, o lote é publicado e aparece na plataforma para os passageiros comprarem
+3. Cada venda (pagamento do sinal) reduz em 1 a disponibilidade do lote
+4. Quando todas as passagens do lote são vendidas, o lote é encerrado, marcado como esgotado e sai do catálogo
+	
