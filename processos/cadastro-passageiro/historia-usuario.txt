@@ -1,0 +1,10 @@
+Cadastro de passageiro
+Como passageiro,
+quero realizar meu cadastro, informando meus dados pessoais,
+para ter acesso à plataforma e aos produtos e serviços que ela oferece.
+
+Critérios de aceitação
+1. O cadastro só é concluído com todos os campos obrigatórios preenchidos e válidos e com os Termos de Uso aceitos
+2. Impedir cadastro se CPF ou e-mail já cadastrados
+3. Se forem informados dados inválidos, o passageiro é informado. Depois de corrigir, ele reenvia o cadastro.
+4. Ao concluir, o sistema cria a conta e libera o acesso.

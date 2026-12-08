@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Cadastro" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collab_Cadastro">
+    <bpmn:participant id="Part_Passageiro" name="Passageiro" />
+    <bpmn:participant id="Part_Empresa" name="Empresa de cruzeiros" processRef="Proc_Cadastro" />
+    <bpmn:messageFlow id="MF_Cadastro" name="Dados de cadastro" sourceRef="Part_Passageiro" targetRef="E_Inicio" />
+    <bpmn:messageFlow id="MF_Confirmacao" name="Confirmação de cadastro" sourceRef="E_FimSucesso" targetRef="Part_Passageiro" />
+    <bpmn:messageFlow id="MF_Pendencias" name="Pendências do cadastro" sourceRef="E_FimPendencias" targetRef="Part_Passageiro" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_Cadastro" name="Cadastro de passageiro" isExecutable="false">
+    <bpmn:startEvent id="E_Inicio" name="Cadastro recebido">
+      <bpmn:messageEventDefinition id="MED_1" />
+    </bpmn:startEvent>
+    <bpmn:task id="T_Validar" name="Validar dados do cadastro" />
+    <bpmn:exclusiveGateway id="G_Validos" name="Dados válidos?" />
+    <bpmn:task id="T_Criar" name="Criar conta e liberar acesso" />
+    <bpmn:endEvent id="E_FimSucesso" name="Passageiro cadastrado">
+      <bpmn:messageEventDefinition id="MED_2" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="E_FimPendencias" name="Pendências informadas">
+      <bpmn:messageEventDefinition id="MED_3" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="E_Inicio" targetRef="T_Validar" />
+    <bpmn:sequenceFlow id="F2" sourceRef="T_Validar" targetRef="G_Validos" />
+    <bpmn:sequenceFlow id="F3" name="Sim" sourceRef="G_Validos" targetRef="T_Criar" />
+    <bpmn:sequenceFlow id="F4" sourceRef="T_Criar" targetRef="E_FimSucesso" />
+    <bpmn:sequenceFlow id="F5" name="Não" sourceRef="G_Validos" targetRef="E_FimPendencias" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Cadastro">
+    <bpmndi:BPMNPlane id="Plane_Cadastro" bpmnElement="Collab_Cadastro">
+      <bpmndi:BPMNShape id="Part_Passageiro_di" bpmnElement="Part_Passageiro" isHorizontal="true">
+        <dc:Bounds x="150" y="60" width="800" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_Empresa_di" bpmnElement="Part_Empresa" isHorizontal="true">
+        <dc:Bounds x="150" y="220" width="800" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_Inicio_di" bpmnElement="E_Inicio">
+        <dc:Bounds x="232" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Validar_di" bpmnElement="T_Validar">
+        <dc:Bounds x="320" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Validos_di" bpmnElement="G_Validos" isMarkerVisible="true">
+        <dc:Bounds x="475" y="285" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="463" y="255" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Criar_di" bpmnElement="T_Criar">
+        <dc:Bounds x="580" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_FimSucesso_di" bpmnElement="E_FimSucesso">
+        <dc:Bounds x="742" y="292" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_FimPendencias_di" bpmnElement="E_FimPendencias">
+        <dc:Bounds x="842" y="382" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="770" y="364" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1">
+        <di:waypoint x="268" y="310" />
+        <di:waypoint x="320" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2">
+        <di:waypoint x="420" y="310" />
+        <di:waypoint x="475" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3">
+        <di:waypoint x="525" y="310" />
+        <di:waypoint x="580" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="540" y="292" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4">
+        <di:waypoint x="680" y="310" />
+        <di:waypoint x="742" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5">
+        <di:waypoint x="500" y="335" />
+        <di:waypoint x="500" y="400" />
+        <di:waypoint x="842" y="400" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="508" y="360" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Cadastro_di" bpmnElement="MF_Cadastro">
+        <di:waypoint x="250" y="140" />
+        <di:waypoint x="250" y="292" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="258" y="170" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Confirmacao_di" bpmnElement="MF_Confirmacao">
+        <di:waypoint x="760" y="292" />
+        <di:waypoint x="760" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="672" y="170" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Pendencias_di" bpmnElement="MF_Pendencias">
+        <di:waypoint x="860" y="382" />
+        <di:waypoint x="860" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="866" y="170" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
