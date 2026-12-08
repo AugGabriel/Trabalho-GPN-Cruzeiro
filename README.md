@@ -10,4 +10,4 @@ Integrantes:
 Artefatos:
 - relatorio.pdf: relatório completo
 - processos/: modelos BPMN editáveis (diagrama.bpmn), imagens (diagrama.svg) e histórias de usuário
-- Prototipação/: protótipos das telas; basta abrir os arquivos .html no navegador
+- prototipos/: protótipos das telas; basta abrir os arquivos .html no navegador
