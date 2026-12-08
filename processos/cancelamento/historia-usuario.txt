@@ -1,0 +1,3 @@
+Como passageiro,
+quero consultar minha reserva e simular a multa antes de solicitar o cancelamento,
+para saber o valor retido e o reembolso previsto antes de confirmar o pedido.

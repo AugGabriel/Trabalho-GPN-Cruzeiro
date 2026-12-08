@@ -1,0 +1,3 @@
+Como passageiro,
+quero realizar meu check-in online informando meus dados pessoais, contato de emergência e documento de viagem,
+para agilizar o embarque no porto e emitir o cartão de embarque e as etiquetas de bagagem.
